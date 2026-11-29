@@ -3,11 +3,7 @@ using UnityEngine;
 
 public static class LS_MeshGenerator
 {
-    public static MeshData GenerateTerrainMesh(
-    float[,] heightMap,
-    float heightMultiplier,
-    AnimationCurve _heightCurve,
-    int levelOfDetail)
+    public static MeshData GenerateTerrainMesh(float[,] heightMap,float heightMultiplier,AnimationCurve _heightCurve,int levelOfDetail, bool useFlatShading)
     {
         AnimationCurve heightCurve = new AnimationCurve(_heightCurve.keys);
 
@@ -46,7 +42,7 @@ public static class LS_MeshGenerator
         int samplesPerLine = sampleCoordinates.Count;
         int verticesPerLine = samplesPerLine - 2;
 
-        MeshData meshData = new MeshData(verticesPerLine);
+        MeshData meshData = new MeshData(verticesPerLine, useFlatShading);
 
         int[,] vertexIndicesMap = new int[samplesPerLine, samplesPerLine];
 
@@ -116,7 +112,7 @@ public static class LS_MeshGenerator
                 }
             }
         }
-        meshData.BakeNormals();
+        meshData.ProcessMesh();
         return meshData;
     }
 
@@ -136,8 +132,11 @@ public static class LS_MeshGenerator
         int triangleIndex;
         int borderTriangleIndex;
 
-        public MeshData(int verticesPerLine)
+        bool useFlatShading;
+
+        public MeshData(int verticesPerLine, bool useFlatShading)
         {
+            this.useFlatShading = useFlatShading;
             vertices = new Vector3[verticesPerLine * verticesPerLine];
             uvs = new Vector2[verticesPerLine * verticesPerLine];
             triangles = new int[(verticesPerLine - 1) * (verticesPerLine - 1) * 6];
@@ -240,10 +239,39 @@ public static class LS_MeshGenerator
         return Vector3.Cross(sideAB, sideAC).normalized;
     }
 
-        public void BakeNormals()
+
+        public void ProcessMesh()
+        {
+            if (useFlatShading) {
+                FlatShading();
+            } else{
+                BakeNormals();
+            }
+
+        }
+
+        //Baked normals stellt sicher das hading über chunks konsistent ist
+        void BakeNormals()
          {
         bakedNormals = CalculateNormals();
          }
+
+        /* Ein normaler Normal ohne diese Methode shaded in einen gradient den unsere punkte sind alle geteilt.
+         * Zwei dreicke sind also gespeichert als (0,1,2, - 2,1,3) -> teilen sich immer eine linie mit koordinaten
+         * Für Flatshading "brechen" wir die dreiecke damit wir 6 vertices haben in (0,1,2 - 3,4,5)
+         */
+        void FlatShading()
+        {
+            Vector3[] flatShadedVertices = new Vector3[triangles.Length];
+            Vector2[] flatShadedUvs = new Vector2[triangles.Length];
+            for (int i = 0; i < triangles.Length; i++) {
+                flatShadedVertices[i] = vertices[triangles[i]];
+                flatShadedUvs[i] = uvs[triangles[i]];
+                triangles[i] = i;
+             }
+            vertices = flatShadedVertices;
+            uvs = flatShadedUvs;
+        }
 
         public Mesh CreateMesh()
         {
@@ -251,10 +279,15 @@ public static class LS_MeshGenerator
             mesh.vertices = vertices;
             mesh.triangles = triangles;
             mesh.uv = uvs;
+             if (useFlatShading)
+            {
+                mesh.RecalculateNormals();
+            } else{
             mesh.normals = bakedNormals; //old call CalculateNormals(); //old old call -> mesh.RecalculateNormals();
             /*to speed up the game we move calculatenormals, which takes long, into a seperate thread
              * In this case in GenerateTerrainMesh because its already in a seperate thread
              */
+             }
             return mesh;
         }
     }

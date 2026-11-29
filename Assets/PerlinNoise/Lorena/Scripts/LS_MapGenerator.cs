@@ -18,9 +18,8 @@ public class LS_MapGenerator : MonoBehaviour
 
     public LS_Noise.NormalizeMode normalizeMode;
 
+    public bool useFlatShading;
 
-
-   public const int mapChunkSize = 239;
     [Range(0,6)]
     public int editorLevelOfDetail;
    public float noiseScale;
@@ -40,6 +39,7 @@ public class LS_MapGenerator : MonoBehaviour
    public bool autoUpdate;
 
     public TerrainType[] regions;
+    static LS_MapGenerator instance;
 
     float[,] falloffMap;
 
@@ -50,6 +50,24 @@ public class LS_MapGenerator : MonoBehaviour
     private void Awake()
     {
         falloffMap = LS_FalloffGenerator.GenerateFalloffMap(mapChunkSize);
+    }
+
+    public static int mapChunkSize
+    {
+        get
+        {
+            if (instance == null)
+            {
+                instance = FindFirstObjectByType<LS_MapGenerator> ();
+            }
+            if (instance.useFlatShading)
+            {
+                return 95; //number because 240 is divisible by all levels of 12, then minus one || 96 - 1 is good for flatshading so mesh does not have too many vertices each
+            } else
+            {
+                return 239;
+            }
+        }
     }
 
     //Recherchire was threading ist und die funktionen
@@ -84,7 +102,7 @@ public class LS_MapGenerator : MonoBehaviour
 
     void MeshDataThread(MapData mapData, int lod, Action<MeshData> callback)
     {
-        MeshData meshData = LS_MeshGenerator.GenerateTerrainMesh(mapData.heightMap, meshHeightMultiplier, meshHeightCurve, lod);
+        MeshData meshData = LS_MeshGenerator.GenerateTerrainMesh(mapData.heightMap, meshHeightMultiplier, meshHeightCurve, lod, useFlatShading);
         lock (meshDataThreadInfoQueue)
         {
             meshDataThreadInfoQueue.Enqueue(new MapThreadInfo<MeshData>(callback, meshData));
@@ -169,7 +187,7 @@ public class LS_MapGenerator : MonoBehaviour
         }
         else if (drawMode == DrawMode.Mesh)
         {
-            display.DrawMesh(LS_MeshGenerator.GenerateTerrainMesh(mapData.heightMap, meshHeightMultiplier, meshHeightCurve, editorLevelOfDetail), LS_TextureGenerator.TextureFromColorMap(mapData.colorMap, mapChunkSize, mapChunkSize));
+            display.DrawMesh(LS_MeshGenerator.GenerateTerrainMesh(mapData.heightMap, meshHeightMultiplier, meshHeightCurve, editorLevelOfDetail, useFlatShading), LS_TextureGenerator.TextureFromColorMap(mapData.colorMap, mapChunkSize, mapChunkSize));
         }
         else if (drawMode == DrawMode.FalloffMap)
         {
