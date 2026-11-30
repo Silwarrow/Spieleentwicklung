@@ -1,16 +1,44 @@
+using System;
 using UnityEngine;
 
-public class ObjectsCollectedCounter : MonoBehaviour
+public static class ObjectsCollectedCounter
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private static int pillarsCollected = 0;
+    private static int pillarsTouched = 0;
+
+    /*damit können wir events hinzufügen, also eine action und deren name.
+     * Alle methoden die über den namen aufgerufen werden // ObjectsCollectedCounter.OnTouchedChanged += touchedValueChanged; werden erneut aktiviert
+     * Mit einem INNT deshalb Action<int>
+     */
+    public static event Action<int> OnCollectedChanged;
+    public static event Action<int> OnTouchedChanged;
+
+    public static void addPillarsCollected(int value)
     {
-        
+        pillarsCollected += value;
+        Debug.Log("Pillars collected:" + pillarsCollected);
+
+        //hier wird es aufgerufen. In evoke geben wir den int wert weiter
+        OnCollectedChanged?.Invoke(pillarsCollected);
     }
 
-    // Update is called once per frame
-    void Update()
+    public static void addPillarsTouched(int value)
     {
-        
+        pillarsTouched += value;
+        Debug.Log("Pillars touched:" + pillarsTouched);
+
+        OnTouchedChanged?.Invoke(pillarsTouched);
     }
+
+    public static int getPillarsCollected()
+    {
+        return pillarsCollected;
+    }
+
+    public static int getPillarsTouched()
+    {
+        return pillarsTouched;
+    }
+
+
 }
