@@ -19,15 +19,16 @@ public class WalkController : MonoBehaviour
     public float gravity = -20f;
 
     float verticalVelocity;
-    bool isFlying;
+    bool isFlying = true; // changed to true for next prototype, since you start in the air TODO: change to false or just declarate
 
     void Awake()
     {
         controller = GetComponent<CharacterController>();
         flightController = GetComponent<FlightController>();
 
-        //game starts in walk mode
-        flightController.enabled = false;
+        //game starts in walk mode (changed to true for next prototype, since you start in the air + added controller.enabled = false;) TODO: Change back
+        flightController.enabled = true;
+        controller.enabled = false;
     }
 
     void Start()
