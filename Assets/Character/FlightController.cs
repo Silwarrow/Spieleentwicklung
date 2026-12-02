@@ -7,12 +7,12 @@ public class FlightController : MonoBehaviour
 {
     InputAction flyAction;
     
-    public float speed = 40f;
-    public float gravity = -70f;
+    public float speed = 10f;
+    public float gravity = -3f;
 
     float xMovement;
     float yMovement;
-    public float startHeight = 10f;
+    public float startHeight = 15f;
     float zMovement;
     
 
