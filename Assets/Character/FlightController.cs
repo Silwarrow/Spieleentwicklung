@@ -8,6 +8,8 @@ public class FlightController : MonoBehaviour
     InputAction flyAction;
     
     public float speed = 10f;
+    public float xAcceleration = 20f;
+    float currentXSpeed;
     public float gravity = -3f;
 
     float xMovement;
@@ -47,7 +49,10 @@ public class FlightController : MonoBehaviour
 
         //move player in world based on input
         //to do: figure out how to move in y direction (up/down)
-        xMovement = movementVector.x * speed;
+        //smooth movement on x axis by increasing the targetXSpeed from 0 to 10, so Mathf.MoveTowards gets resluts above 0 -> xMovement
+        float targetXSpeed = movementVector.x * speed;
+        currentXSpeed = Mathf.MoveTowards(currentXSpeed, targetXSpeed, xAcceleration * Time.deltaTime);
+        xMovement = currentXSpeed;
         yMovement = gravity;
         zMovement = (movementVector.y*(speed/4f)) + speed; //currently W/S has limited impact on the forward/backward movement
 
