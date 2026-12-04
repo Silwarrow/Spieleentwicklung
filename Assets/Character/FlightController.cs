@@ -7,7 +7,14 @@ public class FlightController : MonoBehaviour
 {
     InputAction flyAction;
     
-    float speed = 30f;
+    public float speed = 10f;
+    public float gravity = -3f;
+
+    float xMovement;
+    float yMovement;
+    public float startHeight = 15f;
+    float zMovement;
+    
 
     float xRotationAngle;
     float zRotationAngle;
@@ -17,6 +24,8 @@ public class FlightController : MonoBehaviour
     {
         //you can find this action under Edit > Project Settings... > Input System Package
         flyAction = InputSystem.actions.FindAction("Fly");
+        //starting position for the prototype scene
+        transform.position = new Vector3(0f, startHeight, -30f);
     }
     
     void FixedUpdate()
@@ -38,8 +47,17 @@ public class FlightController : MonoBehaviour
 
         //move player in world based on input
         //to do: figure out how to move in y direction (up/down)
+        xMovement = movementVector.x * speed;
+        yMovement = gravity;
+        zMovement = (movementVector.y*(speed/4f)) + speed; //currently W/S has limited impact on the forward/backward movement
 
-        Vector3 movement = new Vector3(movementVector.x, 0f, movementVector.y) * speed * Time.deltaTime;
+        Vector3 movement = new Vector3(xMovement, yMovement, zMovement) * Time.deltaTime;
+
+        //specifically to loop for the gliding prototype
+        if (transform.position.y <= 0f)
+        {
+            transform.position = new Vector3(0f, startHeight, -30f);
+        }
         transform.position += movement;
 
         //to do: research ray casting

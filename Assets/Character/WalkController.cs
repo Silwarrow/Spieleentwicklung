@@ -28,7 +28,7 @@ public class WalkController : MonoBehaviour
 
         //game starts in walk mode (changed to true for next prototype, since you start in the air + added controller.enabled = false;) TODO: Change back
         flightController.enabled = true;
-        controller.enabled = false;
+        //controller.enabled = false; //commented out for possibly being unnecessary?
     }
 
     void Start()
@@ -92,7 +92,8 @@ public class WalkController : MonoBehaviour
         if (flying)
         {
             //CharacterController would fight FlightController's direct transform.position writes
-            controller.enabled = false;
+            //to do: check if the above is true, following line commented out for gliding prototype
+            //controller.enabled = false;
             flightController.enabled = true;
         }
         else
@@ -102,7 +103,7 @@ public class WalkController : MonoBehaviour
             transform.rotation = Quaternion.identity;
 
             verticalVelocity = 0f;
-            controller.enabled = true;
+            //controller.enabled = true;
         }
     }
 }
