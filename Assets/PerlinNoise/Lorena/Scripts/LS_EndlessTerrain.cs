@@ -26,7 +26,7 @@ public class LS_EndlessTerrain : MonoBehaviour
 
     //irgendwas von system.collection i actually dont knour
     Dictionary<Vector2, TerrainChunk> terrainChunkDictionary = new Dictionary<Vector2, TerrainChunk>();
-    //wir müssen natürlich speichern was geladen wurde um sie wieder später auszumachen
+    //wir mï¿½ssen natï¿½rlich speichern was geladen wurde um sie wieder spï¿½ter auszumachen
     static List<TerrainChunk> terrainChunksVisibleLastUpdate = new List<TerrainChunk>();
 
     private void Start()
@@ -103,7 +103,7 @@ public class LS_EndlessTerrain : MonoBehaviour
         int previousLODIndex = -1;
 
         //konstrukor
-        public TerrainChunk(Vector2 coord, int size, LODInfo[] detailLevels, Transform parent, Material material) //mit transform parent können wir die Planes in ein Objekt in Inspektor stecken
+        public TerrainChunk(Vector2 coord, int size, LODInfo[] detailLevels, Transform parent, Material material) //mit transform parent kï¿½nnen wir die Planes in ein Objekt in Inspektor stecken
         {
             this.detailLevels = detailLevels;
             position = coord * size;
@@ -177,7 +177,7 @@ public class LS_EndlessTerrain : MonoBehaviour
                         {
                             previousLODIndex = lodIndex;
                             meshFilter.mesh = lodMesh.mesh;
-                           //meshCollider.sharedMesh = lodMesh.mesh;  //entfernt für bessere mesh mit andere lod
+                           //meshCollider.sharedMesh = lodMesh.mesh;  //entfernt fï¿½r bessere mesh mit andere lod
                         }
                         else if (!lodMesh.hasRequestedMesh)
                         {
@@ -209,7 +209,7 @@ public class LS_EndlessTerrain : MonoBehaviour
         }
     }
 
-    class LODMesh //fetches its own mesh from the generator -- kürzel: level of detail
+    class LODMesh //fetches its own mesh from the generator -- kï¿½rzel: level of detail
     {
         public Mesh mesh;
         public bool hasRequestedMesh;
