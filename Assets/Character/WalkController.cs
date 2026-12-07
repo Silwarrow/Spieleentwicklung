@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Cinemachine;
 
 // Stays enabled at all times, because it has to read the toggle input in both modes.
 [RequireComponent(typeof(CharacterController))]
@@ -14,11 +15,14 @@ public class WalkController : MonoBehaviour
     FlightController flightController;
 
     public float speed = 6f;
-    public float turnSpeed = 12f;
+    public float turnSpeed = 95f; // degrees per second
     public float jumpHeight = 1.5f;
     public float gravity = -20f;
 
     float verticalVelocity;
+    float yaw;
+    public CinemachineCamera flyCam;
+    public CinemachineCamera walkCam;
     bool isFlying = true; // changed to true for next prototype, since you start in the air TODO: change to false or just declarate
 
     void Awake()
@@ -38,6 +42,7 @@ public class WalkController : MonoBehaviour
         moveAction = InputSystem.actions.FindAction("Move", true);
         jumpAction = InputSystem.actions.FindAction("Jump", true);
         toggleFlightAction = InputSystem.actions.FindAction("ToggleFlight", true);
+        SetCameraPriority(isFlying);
     }
 
     void Update()
@@ -58,15 +63,9 @@ public class WalkController : MonoBehaviour
     {
         Vector2 input = moveAction.ReadValue<Vector2>();
 
-        //world space movement, same as FlightController (x -> world X, y -> world Z)
-        Vector3 direction = Vector3.ClampMagnitude(new Vector3(input.x, 0f, input.y), 1f);
-
-        //turn smoothly towards walking direction
-        if (direction.sqrMagnitude > 0.01f)
-        {
-            Quaternion targetRotation = Quaternion.LookRotation(direction);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
-        }
+        yaw += input.x * turnSpeed * Time.deltaTime;
+        transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        Vector3 direction = transform.forward * input.y;
 
         //small downward force keeps isGrounded stable
         if (controller.isGrounded && verticalVelocity < 0f)
@@ -100,10 +99,39 @@ public class WalkController : MonoBehaviour
         {
             flightController.enabled = false;
 
-            transform.rotation = Quaternion.identity;
+            //keep the heading when landing
+            yaw = transform.eulerAngles.y;
+
+            //so the model stands upright while walking
+            if (flightController.model != null)
+            {
+                flightController.model.localRotation = Quaternion.identity;
+            }
 
             verticalVelocity = 0f;
             //controller.enabled = true;
+        }
+        SetCameraPriority(flying);
+    }
+    // so that camera knows, when it is active
+    void SetCameraPriority(bool flying)
+    {
+        if (flyCam == null || walkCam == null) return;
+        if (flying)
+        {
+            flyCam.Priority.Value = 20;
+        }
+        else
+        {
+            flyCam.Priority.Value = 10;
+        }
+        if (flying)
+        {
+            walkCam.Priority.Value = 10;
+        }
+        else
+        {
+            walkCam.Priority.Value = 20;
         }
     }
 }
