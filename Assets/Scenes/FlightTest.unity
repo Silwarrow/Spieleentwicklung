@@ -309,7 +309,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebe5a20c07b71e44c8549dc0fd780ab2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CounterDisplay
-  collectedPointsDisplay: {fileID: 0}
+  collectedPointsDisplay: {fileID: 379979134}
   touchedDisplay: {fileID: 1905886297}
 --- !u!4 &22110160
 Transform:
@@ -1140,6 +1140,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59887320d3cfe5844921d3bc74913051, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PillarLogic
+  library: {fileID: 11400000, guid: fb6913f6710b5b8449ea375e800b04df, type: 2}
+  sphereIndex: 2
 --- !u!65 &1131339893
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1227,7 +1229,7 @@ Transform:
   m_GameObject: {fileID: 1131339891}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.91, y: 5.5, z: 0}
+  m_LocalPosition: {x: -0.02, y: 5.5, z: 9.97}
   m_LocalScale: {x: 1, y: 10, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1265,6 +1267,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59887320d3cfe5844921d3bc74913051, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PillarLogic
+  library: {fileID: 11400000, guid: fb6913f6710b5b8449ea375e800b04df, type: 2}
+  sphereIndex: 0
 --- !u!65 &1276155006
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1352,7 +1356,7 @@ Transform:
   m_GameObject: {fileID: 1276155004}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.75, y: 5.5, z: -7.13}
+  m_LocalPosition: {x: 0.53, y: 5.5, z: -7.13}
   m_LocalScale: {x: 1, y: 10, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1992,6 +1996,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59887320d3cfe5844921d3bc74913051, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PillarLogic
+  library: {fileID: 11400000, guid: fb6913f6710b5b8449ea375e800b04df, type: 2}
+  sphereIndex: 1
 --- !u!1 &2008895308
 GameObject:
   m_ObjectHideFlags: 0
