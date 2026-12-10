@@ -3,41 +3,41 @@ using UnityEngine;
 
 public static class ObjectsCollectedCounter
 {
-    private static int pillarsCollected = 0;
-    private static int pillarsTouched = 0;
+    private static int pointsCollected = 0;
+    private static int spheresTouched = 0;
 
     /*damit können wir events hinzufügen, also eine action und deren name.
      * Alle methoden die über den namen aufgerufen werden // ObjectsCollectedCounter.OnTouchedChanged += touchedValueChanged; werden erneut aktiviert
      * Mit einem INNT deshalb Action<int>
      */
-    public static event Action<int> OnCollectedChanged;
+    public static event Action<int> OnCollectedPointsChanged;
     public static event Action<int> OnTouchedChanged;
 
-    public static void addPillarsCollected(int value)
+    public static void addPointsCollected(int value)
     {
-        pillarsCollected += value;
-        Debug.Log("Pillars collected:" + pillarsCollected);
+        pointsCollected += value;
+        Debug.Log("Pillars collected:" + pointsCollected);
 
         //hier wird es aufgerufen. In evoke geben wir den int wert weiter
-        OnCollectedChanged?.Invoke(pillarsCollected);
+        OnCollectedPointsChanged?.Invoke(pointsCollected);
     }
 
-    public static void addPillarsTouched(int value)
+    public static void addSpheresTouched(int value)
     {
-        pillarsTouched += value;
-        Debug.Log("Pillars touched:" + pillarsTouched);
+        spheresTouched += value;
+        Debug.Log("Pillars touched:" + spheresTouched);
 
-        OnTouchedChanged?.Invoke(pillarsTouched);
+        OnTouchedChanged?.Invoke(spheresTouched);
     }
 
-    public static int getPillarsCollected()
+    public static int getPointsCollected()
     {
-        return pillarsCollected;
+        return pointsCollected;
     }
 
-    public static int getPillarsTouched()
+    public static int getSpheresTouched()
     {
-        return pillarsTouched;
+        return spheresTouched;
     }
 
 

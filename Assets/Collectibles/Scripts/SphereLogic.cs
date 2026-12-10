@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PillarLogic : MonoBehaviour
+public class SphereLogic : MonoBehaviour
 {
 
     Renderer render;
@@ -20,11 +20,12 @@ public class PillarLogic : MonoBehaviour
        // {
         render.material.color = Color.orange;
         Debug.Log($"Collided with: {col.gameObject.name}", col.gameObject);
-        ObjectsCollectedCounter.addPillarsTouched(1);
+        ObjectsCollectedCounter.addSpheresTouched(1);
         if (!hasBeenTouched)
         {
-            ObjectsCollectedCounter.addPillarsCollected(1);
+            ObjectsCollectedCounter.addPointsCollected(1);
             hasBeenTouched = true;
+            //Destroy(gameObject);
         }
 
         // }

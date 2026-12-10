@@ -309,7 +309,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebe5a20c07b71e44c8549dc0fd780ab2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CounterDisplay
-  collectedDisplay: {fileID: 379979134}
+  collectedPointsDisplay: {fileID: 0}
   touchedDisplay: {fileID: 1905886297}
 --- !u!4 &22110160
 Transform:
@@ -384,7 +384,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Pillars Touched:
+  m_text: 'Spheres Touched:
 
 '
   m_isRightToLeft: 0
@@ -790,7 +790,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Pillars Collected:'
+  m_text: 'Points Collected:'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
