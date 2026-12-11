@@ -6,12 +6,12 @@ public static class ObjectsCollectedCounter
     private static int pointsCollected = 0;
     private static int spheresTouched = 0;
 
-    /*damit können wir events hinzufügen, also eine action und deren name.
-     * Alle methoden die über den namen aufgerufen werden // ObjectsCollectedCounter.OnTouchedChanged += touchedValueChanged; werden erneut aktiviert
+    /*damit kï¿½nnen wir events hinzufï¿½gen, also eine action und deren name.
+     * Alle methoden die ï¿½ber den namen aufgerufen werden // ObjectsCollectedCounter.OnTouchedChanged += touchedValueChanged; werden erneut aktiviert
      * Mit einem INNT deshalb Action<int>
      */
-    public static event Action<int> OnCollectedPointsChanged;
-    public static event Action<int> OnTouchedChanged;
+    public static event Action<int> OnCollectedPointsChanged; 
+    public static event Action<int> OnTouchedChanged; 
 
     public static void addPointsCollected(int value)
     {
@@ -19,7 +19,7 @@ public static class ObjectsCollectedCounter
         Debug.Log("Pillars collected:" + pointsCollected);
 
         //hier wird es aufgerufen. In evoke geben wir den int wert weiter
-        OnCollectedPointsChanged?.Invoke(pointsCollected);
+        OnCollectedPointsChanged?.Invoke(pointsCollected); 
     }
 
     public static void addSpheresTouched(int value)

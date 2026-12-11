@@ -128,12 +128,12 @@ public class CollectableWorld : MonoBehaviour {
 	void RenderChunks() {
 		GeometryUtility.CalculateFrustumPlanes(cam, frustum);
 
-		foreach (Chunk chunk in chunks.Values) {
+		foreach (Chunk chunk in chunks.Values) { // geht alle geladenen Chunks durch
 			// Chunk außerhalb des Kamerabilds: überspringen
-			if (!GeometryUtility.TestPlanesAABB(frustum, chunk.bounds)) continue;
+			if (!GeometryUtility.TestPlanesAABB(frustum, chunk.bounds)) continue; 
 
-			RenderParams rp = renderParams;
-			rp.worldBounds = chunk.bounds;
+			RenderParams rp = renderParams; 
+			rp.worldBounds = chunk.bounds; 
 
 			// Ein Aufruf zeichnet höchstens 1023 Instanzen, daher in Blöcken
 			int total = chunk.matrices.Length;

@@ -8,15 +8,21 @@ public class CounterDisplay : MonoBehaviour
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void OnEnable()
     {
 
         //wenn in ObjectsCounter die Action aufgerufen wird, soll erneut die methode aufgerufen werden
-        ObjectsCollectedCounter.OnCollectedPointsChanged += collectedValueChanged;
+        ObjectsCollectedCounter.OnCollectedPointsChanged += collectedValueChanged; 
         ObjectsCollectedCounter.OnTouchedChanged += touchedValueChanged;
 
         collectedValueChanged(ObjectsCollectedCounter.getPointsCollected()); //hatte davor ein int, aber ist schneller eigentlich in der methode von get direkt aufzurufen
         touchedValueChanged(ObjectsCollectedCounter.getSpheresTouched());
+    }
+
+    void OnDisable()
+    {
+    ObjectsCollectedCounter.OnCollectedPointsChanged -= collectedValueChanged;
+    ObjectsCollectedCounter.OnTouchedChanged -= touchedValueChanged;
     }
 
     void collectedValueChanged(int value)
