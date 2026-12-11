@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class CounterDisplay : MonoBehaviour
 {
-    [SerializeField] private TMP_Text collectedDisplay;
+    [SerializeField] private TMP_Text collectedPointsDisplay;
     [SerializeField] private TMP_Text touchedDisplay;
 
 
@@ -12,16 +12,16 @@ public class CounterDisplay : MonoBehaviour
     {
 
         //wenn in ObjectsCounter die Action aufgerufen wird, soll erneut die methode aufgerufen werden
-        ObjectsCollectedCounter.OnCollectedChanged += collectedValueChanged;
+        ObjectsCollectedCounter.OnCollectedPointsChanged += collectedValueChanged;
         ObjectsCollectedCounter.OnTouchedChanged += touchedValueChanged;
 
-        collectedValueChanged(ObjectsCollectedCounter.getPillarsCollected()); //hatte davor ein int, aber ist schneller eigentlich in der methode von get direkt aufzurufen
-        touchedValueChanged(ObjectsCollectedCounter.getPillarsTouched());
+        collectedValueChanged(ObjectsCollectedCounter.getPointsCollected()); //hatte davor ein int, aber ist schneller eigentlich in der methode von get direkt aufzurufen
+        touchedValueChanged(ObjectsCollectedCounter.getSpheresTouched());
     }
 
     void collectedValueChanged(int value)
     {
-        collectedDisplay.SetText(value.ToString());
+        collectedPointsDisplay.SetText(value.ToString());
     }
 
     void touchedValueChanged(int value)
