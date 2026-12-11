@@ -5,7 +5,6 @@ using System.Collections.Generic;
 public class LS_EndlessTerrain : MonoBehaviour
 {
 
-    const float scale = 2f;
 
     const float viewerMoveThresholdForChunkUpdate = 25f;
     const float sqrWiewerMoveThresholdForChunkUpdate = viewerMoveThresholdForChunkUpdate * viewerMoveThresholdForChunkUpdate;
@@ -35,7 +34,7 @@ public class LS_EndlessTerrain : MonoBehaviour
 
         maxViewDst = detailLevels[detailLevels.Length - 1].visibleDstThreshold;
 
-        chunkSize = LS_MapGenerator.mapChunkSize - 1;
+        chunkSize = mapGenerator.mapChunkSize - 1;
         chunkVisibleInViewDst = Mathf.RoundToInt(maxViewDst / chunkSize);
 
         UpdateVisibleChunks();
@@ -43,7 +42,7 @@ public class LS_EndlessTerrain : MonoBehaviour
 
     private void Update()
     {
-        viewerPosition = new Vector2(viewer.position.x, viewer.position.z) / scale;
+        viewerPosition = new Vector2(viewer.position.x, viewer.position.z) / mapGenerator.terrainData.uniformScale;
 
         if ((viewerPositionOld - viewerPosition).sqrMagnitude > sqrWiewerMoveThresholdForChunkUpdate)
         {
@@ -117,9 +116,9 @@ public class LS_EndlessTerrain : MonoBehaviour
             meshRenderer.material = material;
 
 
-            meshObject.transform.position = positionV3 * scale;
+            meshObject.transform.position = positionV3 * mapGenerator.terrainData.uniformScale;
             meshObject.transform.parent = parent;
-            meshObject.transform.localScale = Vector3.one * scale;
+            meshObject.transform.localScale = Vector3.one * mapGenerator.terrainData.uniformScale;
 
             SetVisible(false);
 
@@ -140,9 +139,6 @@ public class LS_EndlessTerrain : MonoBehaviour
         {
             this.mapData = mapData;
             this.mapDataReceived = true;
-
-            Texture2D texture = LS_TextureGenerator.TextureFromColorMap(mapData.colorMap, LS_MapGenerator.mapChunkSize, LS_MapGenerator.mapChunkSize);
-            meshRenderer.material.mainTexture = texture;
 
             UpdateTerrainChunk();
 

@@ -10,7 +10,6 @@ public class LS_MapGenerator : MonoBehaviour
     public enum DrawMode
     {
         NoiseMap,
-        ColorMap,
         Mesh,
         FalloffMap
     }
@@ -18,28 +17,14 @@ public class LS_MapGenerator : MonoBehaviour
 
     public LS_Noise.NormalizeMode normalizeMode;
 
-    public bool useFlatShading;
+    public LS_TerrainData terrainData;
+    public LS_NoiseData noiseData;
 
-    [Range(0,6)]
+    [Range(0, 6)]
     public int editorLevelOfDetail;
-   public float noiseScale;
-
-    public int octaves;
-    [Range(0f, 1f)] public float persistance;
-    public float lacunarity;
-
-    public int seed;
-    public Vector2 offset;
-
-    public bool useFalloff;
-
-    public float meshHeightMultiplier;
-    public AnimationCurve meshHeightCurve; //lässt uns die gravity anpassen wie stark welche level effected werden
 
    public bool autoUpdate;
 
-    public TerrainType[] regions;
-    static LS_MapGenerator instance;
 
     float[,] falloffMap;
 
@@ -47,20 +32,20 @@ public class LS_MapGenerator : MonoBehaviour
     Queue<MapThreadInfo<MeshData>> meshDataThreadInfoQueue = new Queue<MapThreadInfo<MeshData>>();
 
 
-    private void Awake()
+
+    void OnValuesUpdated()
     {
-        falloffMap = LS_FalloffGenerator.GenerateFalloffMap(mapChunkSize);
+        if (!Application.isPlaying)
+        {
+            DrawMapInEditor();
+        }
     }
 
-    public static int mapChunkSize
+    public int mapChunkSize
     {
         get
         {
-            if (instance == null)
-            {
-                instance = FindFirstObjectByType<LS_MapGenerator> ();
-            }
-            if (instance.useFlatShading)
+            if (terrainData.useFlatShading)
             {
                 return 95; //number because 240 is divisible by all levels of 12, then minus one || 96 - 1 is good for flatshading so mesh does not have too many vertices each
             } else
@@ -102,7 +87,7 @@ public class LS_MapGenerator : MonoBehaviour
 
     void MeshDataThread(MapData mapData, int lod, Action<MeshData> callback)
     {
-        MeshData meshData = LS_MeshGenerator.GenerateTerrainMesh(mapData.heightMap, meshHeightMultiplier, meshHeightCurve, lod, useFlatShading);
+        MeshData meshData = LS_MeshGenerator.GenerateTerrainMesh(mapData.heightMap, terrainData.meshHeightMultiplier, terrainData.meshHeightCurve, lod, terrainData.useFlatShading);
         lock (meshDataThreadInfoQueue)
         {
             meshDataThreadInfoQueue.Enqueue(new MapThreadInfo<MeshData>(callback, meshData));
@@ -138,38 +123,27 @@ public class LS_MapGenerator : MonoBehaviour
 
     MapData GenerateMapData(Vector2 centre)
     {
-        float[,] noiseMap = LS_Noise.GenerateNoiseMap(mapChunkSize + 2, mapChunkSize + 2, seed, noiseScale, octaves, persistance, lacunarity, centre + offset, normalizeMode); //vergiss nicht class namen zu ändern! Aufruf vom noise genertor //+ 2 ist für die bordersize
+        float[,] noiseMap = LS_Noise.GenerateNoiseMap(mapChunkSize + 2, mapChunkSize + 2, noiseData.seed, noiseData.noiseScale, noiseData.octaves, noiseData.persistance, noiseData.lacunarity, centre + noiseData.offset, normalizeMode); //vergiss nicht class namen zu ändern! Aufruf vom noise genertor //+ 2 ist für die bordersize
 
-        Color[] colorMap = new Color[mapChunkSize * mapChunkSize];
+        if (terrainData.useFalloff) {
 
-
-
-        //looping to apply color
-        for (int y = 0; y < mapChunkSize; y++)
-        {
-            for (int x = 0; x < mapChunkSize; x++)
+            if (falloffMap == null)
             {
-                if (useFalloff)
-                {
-                    noiseMap[x, y] = Mathf.Clamp01(noiseMap[x, y] - falloffMap[x, y]);
-                }
+                falloffMap = LS_FalloffGenerator.GenerateFalloffMap(mapChunkSize + 2);
+            }
 
-                float currentHeight = noiseMap[x, y];
-                //checking which region this height falls under
-                for (int i = 0; i < regions.Length; i++)
+            for (int y = 0; y < mapChunkSize + 2; y++)
+            {
+                for (int x = 0; x < mapChunkSize + 2; x++)
                 {
-                    if (currentHeight >= regions[i].height)
+                    if (terrainData.useFalloff)
                     {
-                        colorMap[y * mapChunkSize + x] = regions[i].color;
-                    } else
-                    {
-                        break;
+                        noiseMap[x, y] = Mathf.Clamp01(noiseMap[x, y] - falloffMap[x, y]);
                     }
                 }
             }
-
         }
-        return new MapData(noiseMap, colorMap);
+        return new MapData(noiseMap);
     }
 
     public void DrawMapInEditor()
@@ -181,13 +155,9 @@ public class LS_MapGenerator : MonoBehaviour
         {
             display.DrawTexture(LS_TextureGenerator.TextureFromHeightMap(mapData.heightMap));
         }
-        else if (drawMode == DrawMode.ColorMap)
-        {
-            display.DrawTexture(LS_TextureGenerator.TextureFromColorMap(mapData.colorMap, mapChunkSize, mapChunkSize));
-        }
         else if (drawMode == DrawMode.Mesh)
         {
-            display.DrawMesh(LS_MeshGenerator.GenerateTerrainMesh(mapData.heightMap, meshHeightMultiplier, meshHeightCurve, editorLevelOfDetail, useFlatShading), LS_TextureGenerator.TextureFromColorMap(mapData.colorMap, mapChunkSize, mapChunkSize));
+            display.DrawMesh(LS_MeshGenerator.GenerateTerrainMesh(mapData.heightMap, terrainData.meshHeightMultiplier, terrainData.meshHeightCurve, editorLevelOfDetail, terrainData.useFlatShading));
         }
         else if (drawMode == DrawMode.FalloffMap)
         {
@@ -197,15 +167,17 @@ public class LS_MapGenerator : MonoBehaviour
 
     private void OnValidate() //clamping für den inspector, wird aufgerufen immer wenn sich ein value ändert
     {
-        if (lacunarity < 1)
+        if (terrainData != null)
         {
-            lacunarity = 1;
+            terrainData.OnValuesUpdated -= OnValuesUpdated;
+            terrainData.OnValuesUpdated += OnValuesUpdated; //we get subscribed tihi aber wir wollen nur einmal subscriben deshalb entfernen sonst zu viele aufrufe
         }
-        if (octaves < 0)
+        if (noiseData != null)
         {
-            octaves = 0;
+            noiseData.OnValuesUpdated -= OnValuesUpdated;
+            noiseData.OnValuesUpdated += OnValuesUpdated;
         }
-        falloffMap = LS_FalloffGenerator.GenerateFalloffMap(mapChunkSize);
+
     }
 
     struct MapThreadInfo<T> //generic damit es Mapdata und meshdata übernehmen kan
@@ -224,28 +196,15 @@ public class LS_MapGenerator : MonoBehaviour
 
 
 }
-//End of MapGenerator Ckass
 
-//name space weil sonst clashed mit anderer struct von basti
-    [System.Serializable]
-
-    //hier nicht readonly weil sonst sieht man nicht in inspektor
-    public struct TerrainType
-    {
-        public string name;
-        public float height;
-        public Color color;
-    }
 
 public struct MapData
 {
     public readonly float[,] heightMap;
-    public readonly Color[] colorMap;
 
-    public MapData(float[,] heightMap, Color[] colorMap)
+    public MapData(float[,] heightMap)
     {
         this.heightMap = heightMap;
-        this.colorMap = colorMap;
     }
 
 }
