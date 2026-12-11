@@ -1,5 +1,10 @@
 using UnityEngine;
 
+/// <summary>
+/// This class is responsible for generating textures from color maps or height maps.
+/// </summary>
+
+
 public static class LS_TextureGenerator {
 
     public static Texture2D TextureFromColorMap(Color[] colorMap, int width, int height)
