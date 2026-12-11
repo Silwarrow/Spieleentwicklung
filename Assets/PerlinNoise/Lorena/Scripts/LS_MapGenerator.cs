@@ -19,6 +19,10 @@ public class LS_MapGenerator : MonoBehaviour
 
     public LS_TerrainData terrainData;
     public LS_NoiseData noiseData;
+    public LS_TextureData textureData;
+
+    public Material terrainMaterial;
+
 
     [Range(0, 6)]
     public int editorLevelOfDetail;
@@ -40,6 +44,12 @@ public class LS_MapGenerator : MonoBehaviour
             DrawMapInEditor();
         }
     }
+
+    void OnTextureValuesUpdated()
+    {
+        textureData.ApplyToMaterial(terrainMaterial);
+    }
+
 
     public int mapChunkSize
     {
@@ -177,7 +187,11 @@ public class LS_MapGenerator : MonoBehaviour
             noiseData.OnValuesUpdated -= OnValuesUpdated;
             noiseData.OnValuesUpdated += OnValuesUpdated;
         }
-
+        if (textureData != null)
+        {
+            textureData.OnValuesUpdated -= OnTextureValuesUpdated;
+            textureData.OnValuesUpdated += OnTextureValuesUpdated;
+        }
     }
 
     struct MapThreadInfo<T> //generic damit es Mapdata und meshdata übernehmen kan
