@@ -2,6 +2,10 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
+/// <summary>
+/// This class is responsible for generating an endless terrain using Perlin noise.
+/// </summary>
+
 public class LS_EndlessTerrain : MonoBehaviour
 {
 

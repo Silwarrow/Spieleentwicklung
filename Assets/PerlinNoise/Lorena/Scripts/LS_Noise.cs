@@ -1,6 +1,11 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
+/// <summary>
+/// This class is responsible for generating a noise map using Perlin noise.
+/// </summary>
+
+
 public static class LS_Noise
 {
 
@@ -25,7 +30,7 @@ public static class LS_Noise
 
         for (int i = 0; i < octaves; i++)
         {
-            float offsetX = prng.Next(-100000, 100000) + offset.x; //range, da tutorial meint bei zu hohen zahlen wiederholt sich die rückgabe ímmer
+            float offsetX = prng.Next(-100000, 100000) + offset.x; //range, da tutorial meint bei zu hohen zahlen wiederholt sich die rï¿½ckgabe ï¿½mmer
             float offsetY = prng.Next(-100000, 100000) - offset.y;
             octaveOffsets[i] = new Vector2(offsetX, offsetY);
 
@@ -41,7 +46,7 @@ public static class LS_Noise
         float maxLocalNoiseHeight = float.MinValue;
         float minLocalNoiseHeight = float.MaxValue;
 
-        float halfWidth = mapWidth / 2f; //wir wollen die hälfte der Map um Mittig bei scale "zoomed" zu können
+        float halfWidth = mapWidth / 2f; //wir wollen die hï¿½lfte der Map um Mittig bei scale "zoomed" zu kï¿½nnen
         float halfHeight = mapHeight / 2f;
 
 
@@ -55,7 +60,7 @@ public static class LS_Noise
 
                 for (int i = 0; i < octaves; i++)
                 {
-                    float sampleX = (x-halfWidth + octaveOffsets[i].x) / scale * frequency;  //das unser yoff wie coding train  //frequency ist entfernung von sample points, höhe ändert sich also mehr rapide
+                    float sampleX = (x-halfWidth + octaveOffsets[i].x) / scale * frequency;  //das unser yoff wie coding train  //frequency ist entfernung von sample points, hï¿½he ï¿½ndert sich also mehr rapide
                     float sampleY = (y-halfHeight + octaveOffsets[i].y) / scale * frequency;  // das unser xoff
 
                     float perlinValue = Mathf.PerlinNoise(sampleX, sampleY) * 2 - 1;  //Die mathematik mapped unsere werte auf -1 zu 1

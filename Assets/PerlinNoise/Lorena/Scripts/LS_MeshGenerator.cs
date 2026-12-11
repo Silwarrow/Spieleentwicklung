@@ -1,6 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// This class is responsible for generating a mesh for the terrain based on a height map.  
+/// </summary>
+
 public static class LS_MeshGenerator
 {
     public static MeshData GenerateTerrainMesh(float[,] heightMap,float heightMultiplier,AnimationCurve _heightCurve,int levelOfDetail, bool useFlatShading)
@@ -233,7 +237,7 @@ public static class LS_MeshGenerator
         Vector3 pointB = (indexB < 0) ? borderVertices[-indexB - 1] : vertices[indexB];
         Vector3 pointC = (indexC < 0) ? borderVertices[-indexC - 1] : vertices[indexC];
 
-        //irgendwas mit mathe die ab (a zu b) und ac (a zu c) berechnen für den normal vector oder so :(
+        //irgendwas mit mathe die ab (a zu b) und ac (a zu c) berechnen fï¿½r den normal vector oder so :(
         Vector3 sideAB = pointB - pointA;
         Vector3 sideAC = pointC - pointA;
         return Vector3.Cross(sideAB, sideAC).normalized;
@@ -250,7 +254,7 @@ public static class LS_MeshGenerator
 
         }
 
-        //Baked normals stellt sicher das hading über chunks konsistent ist
+        //Baked normals stellt sicher das hading ï¿½ber chunks konsistent ist
         void BakeNormals()
          {
         bakedNormals = CalculateNormals();
@@ -258,7 +262,7 @@ public static class LS_MeshGenerator
 
         /* Ein normaler Normal ohne diese Methode shaded in einen gradient den unsere punkte sind alle geteilt.
          * Zwei dreicke sind also gespeichert als (0,1,2, - 2,1,3) -> teilen sich immer eine linie mit koordinaten
-         * Für Flatshading "brechen" wir die dreiecke damit wir 6 vertices haben in (0,1,2 - 3,4,5)
+         * Fï¿½r Flatshading "brechen" wir die dreiecke damit wir 6 vertices haben in (0,1,2 - 3,4,5)
          */
         void FlatShading()
         {
@@ -292,11 +296,11 @@ public static class LS_MeshGenerator
         }
     }
 
-/* unzentrierte map würde normal aufbauen:
+/* unzentrierte map wï¿½rde normal aufbauen:
  1 2 3
 4 5 6
 7 8 9...
-wir wollen sie aber im tutorial mittig aufbauen, dafür müssen wir:
+wir wollen sie aber im tutorial mittig aufbauen, dafï¿½r mï¿½ssen wir:
 
 x  x x
 -1 0 1

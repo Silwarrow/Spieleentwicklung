@@ -1,5 +1,8 @@
 using UnityEngine;
 
+/// <summary>
+/// This class is responsible for displaying a map on the screen.
+/// </summary>
 public class LS_MapDisplay : MonoBehaviour
 {
     public Renderer textureRender;

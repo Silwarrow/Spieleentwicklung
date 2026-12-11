@@ -4,6 +4,10 @@ using System;
 using System.Threading;
 using System.Collections.Generic;
 
+/// <summary>
+/// This class is responsible for generating a map using Perlin noise and displaying it in the editor or in the game.
+/// </summary>
+
 public class LS_MapGenerator : MonoBehaviour
 {
 
@@ -34,7 +38,7 @@ public class LS_MapGenerator : MonoBehaviour
     public bool useFalloff;
 
     public float meshHeightMultiplier;
-    public AnimationCurve meshHeightCurve; //lässt uns die gravity anpassen wie stark welche level effected werden
+    public AnimationCurve meshHeightCurve; //lï¿½sst uns die gravity anpassen wie stark welche level effected werden
 
    public bool autoUpdate;
 
@@ -83,7 +87,7 @@ public class LS_MapGenerator : MonoBehaviour
 
     void MapDataThread(Vector2 centre, Action<MapData> callback) {
         MapData mapData = GenerateMapData(centre);
-        //die lock schaut das wenn ein thread diese queue erreicht wärend die queue läuft kann kein anderer threat kann es auch greifen.Es muss erst warten
+        //die lock schaut das wenn ein thread diese queue erreicht wï¿½rend die queue lï¿½uft kann kein anderer threat kann es auch greifen.Es muss erst warten
         lock (mapDataThreadInfoQueue)
         {
             mapDataThreadInfoQueue.Enqueue(new MapThreadInfo<MapData>(callback, mapData));
@@ -138,7 +142,7 @@ public class LS_MapGenerator : MonoBehaviour
 
     MapData GenerateMapData(Vector2 centre)
     {
-        float[,] noiseMap = LS_Noise.GenerateNoiseMap(mapChunkSize + 2, mapChunkSize + 2, seed, noiseScale, octaves, persistance, lacunarity, centre + offset, normalizeMode); //vergiss nicht class namen zu ändern! Aufruf vom noise genertor //+ 2 ist für die bordersize
+        float[,] noiseMap = LS_Noise.GenerateNoiseMap(mapChunkSize + 2, mapChunkSize + 2, seed, noiseScale, octaves, persistance, lacunarity, centre + offset, normalizeMode); //vergiss nicht class namen zu ï¿½ndern! Aufruf vom noise genertor //+ 2 ist fï¿½r die bordersize
 
         Color[] colorMap = new Color[mapChunkSize * mapChunkSize];
 
@@ -195,7 +199,7 @@ public class LS_MapGenerator : MonoBehaviour
         }
     }
 
-    private void OnValidate() //clamping für den inspector, wird aufgerufen immer wenn sich ein value ändert
+    private void OnValidate() //clamping fï¿½r den inspector, wird aufgerufen immer wenn sich ein value ï¿½ndert
     {
         if (lacunarity < 1)
         {
@@ -208,7 +212,7 @@ public class LS_MapGenerator : MonoBehaviour
         falloffMap = LS_FalloffGenerator.GenerateFalloffMap(mapChunkSize);
     }
 
-    struct MapThreadInfo<T> //generic damit es Mapdata und meshdata übernehmen kan
+    struct MapThreadInfo<T> //generic damit es Mapdata und meshdata ï¿½bernehmen kan
     {
         public readonly Action<T> callback;
         public readonly T parameter;

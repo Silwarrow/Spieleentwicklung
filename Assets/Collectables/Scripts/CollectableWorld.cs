@@ -6,14 +6,14 @@ public class CollectableWorld : MonoBehaviour {
 
 	[Header("Referenzen")]
 	public Transform viewer;      // Spieler (oder Kamera)
-	public Mesh mesh;             // z. B. Low-Poly-Kugel
+	public Mesh collectable;      // Objekt, das gezeichnet werden soll
 	public Material material;     // "Enable GPU Instancing" muss aktiv sein!
 
-	[Header("Welt")]
+	[Header("chunk controlls")]
 	public int worldSeed = 12345;
-	public float chunkSize = 32f;
-	public int viewRadius = 2;    // in Chunks
-	public int maxChunksPerFrame = 2;
+	public float chunkSize = 32f; // Kantenlänge eines Chunks
+	public int viewRadius = 2;    // wie viele Chunks in jede Richtung um den Spieler herum geladen werden sollen
+	public int maxChunksPerFrame = 2; // verhindert frameeinbrüche
 
 	[Header("Punkte")]
 	public float radius = 4f;     // Mindestabstand der Punkte
@@ -22,50 +22,55 @@ public class CollectableWorld : MonoBehaviour {
 
 	class Chunk {
 		public Matrix4x4[] matrices;
-		public Bounds bounds;
+		public Bounds bounds; // für kamera culling
 	}
 
 	readonly Dictionary<Vector3Int, Chunk> chunks = new Dictionary<Vector3Int, Chunk>();
 	readonly List<Vector3Int> toLoad = new List<Vector3Int>();
 	readonly List<Vector3Int> toRemove = new List<Vector3Int>();
-	readonly Plane[] frustum = new Plane[6];
+	readonly Plane[] frustum = new Plane[6]; //
 
-	Vector3Int lastViewerChunk = new Vector3Int(int.MinValue, 0, 0);
+	Vector3Int lastViewerChunk = new Vector3Int(int.MinValue, 0, 0); // damit beim Start automatisch der Chunk gewechselt wird, um einen Refresh zu erzwingen
 	RenderParams renderParams;
 	Camera cam;
 
 	void Start() {
 		cam = Camera.main;
-		renderParams = new RenderParams(material) {
+		renderParams = new RenderParams(material) { //enthält die Materialeigenschaften  
 			shadowCastingMode = ShadowCastingMode.Off,
 			receiveShadows = false
 		};
 	}
 
 	void Update() {
-		Vector3Int viewerChunk = WorldToChunk(viewer.position);
-		if (viewerChunk != lastViewerChunk) {
+		Vector3Int viewerChunk = WorldToChunk(viewer.position); // in welchem Chunk befindet sich der Spieler gerade?
+		if (viewerChunk != lastViewerChunk) { // wenn Spieler Chunk gewechselt hat
 			lastViewerChunk = viewerChunk;
-			RefreshChunkLists(viewerChunk);
+			RefreshChunkLists(viewerChunk); // Liste der zu ladenden und zu entladenden Chunks aktualisieren
 		}
-		LoadPendingChunks();
+		LoadPendingChunks(); // lädt die Chunks, die in der Liste "toLoad" stehen
 		RenderChunks();
 	}
 
+	// Wandelt spielerposition in Chunkkoordinaten um
 	Vector3Int WorldToChunk(Vector3 pos) {
 		// FloorToInt, nicht (int): sonst stimmen negative Koordinaten nicht
 		return new Vector3Int(
-			Mathf.FloorToInt(pos.x / chunkSize),
+			Mathf.FloorToInt(pos.x / chunkSize), //FloorToInt: abrunden
 			Mathf.FloorToInt(pos.y / chunkSize),
 			Mathf.FloorToInt(pos.z / chunkSize));
 	}
 
+	
 	void RefreshChunkLists(Vector3Int center) {
 		// Zu weit entfernte Chunks entladen (+1 Puffer, damit nichts flackert)
-		toRemove.Clear();
-		int keepSqr = (viewRadius + 1) * (viewRadius + 1);
-		foreach (KeyValuePair<Vector3Int, Chunk> kv in chunks) {
-			if ((kv.Key - center).sqrMagnitude > keepSqr) toRemove.Add(kv.Key);
+		toRemove.Clear(); //toRemove: Liste der Chunks, die entfernt werden sollen
+		int keepSqr = (viewRadius + 1) * (viewRadius + 1); //keepSqr: quadratischer Abstand, der noch behalten werden soll. +1 ist Puffer, damit nichts flackert
+		foreach (KeyValuePair<Vector3Int, Chunk> kv in chunks) { //die foreach Schleife geht alle Chunks durch, die aktuell geladen sind. kv.Key ist die Chunkkoordinate, kv.Value ist der Chunk selbst
+			if ((kv.Key - center).sqrMagnitude > keepSqr)
+			{
+				toRemove.Add(kv.Key);
+			} 
 		}
 		foreach (Vector3Int c in toRemove) chunks.Remove(c);
 
@@ -115,7 +120,8 @@ public class CollectableWorld : MonoBehaviour {
 
 	int ChunkSeed(Vector3Int c) {
 		unchecked {
-			return (c.x * 73856093) ^ (c.y * 19349663) ^ (c.z * 83492791) ^ worldSeed;
+			// deterministischer Seed für diesen Chunk. somit werden die Punkte immer gleich sein, auch wenn man den Chunk wieder verlässt und zurückkehrt
+			return (c.x * 73856093) ^ (c.y * 19349663) ^ (c.z * 83492791) ^ worldSeed; //
 		}
 	}
 
@@ -133,7 +139,7 @@ public class CollectableWorld : MonoBehaviour {
 			int total = chunk.matrices.Length;
 			for (int start = 0; start < total; start += 1023) {
 				int count = Mathf.Min(1023, total - start);
-				Graphics.RenderMeshInstanced(rp, mesh, 0, chunk.matrices, count, start);
+				Graphics.RenderMeshInstanced(rp, collectable, 0, chunk.matrices, count, start);
 			}
 		}
 	}

@@ -14,8 +14,8 @@ public static class PoissonDiscSampling {
 
 		//grid speichert in jeder Zelle den Index des Punktes, der in dieser Zelle liegt
 		int[,,] grid = new int[
-			Mathf.CeilToInt(sampleRegionSize.x / cellSize), //Anzahl der Zellen in x-Richtung
-			Mathf.CeilToInt(sampleRegionSize.y / cellSize),
+			Mathf.CeilToInt(sampleRegionSize.x / cellSize), //Anzahl der Zellen in x-Richtung. ceilToInt: aufrunden
+			Mathf.CeilToInt(sampleRegionSize.y / cellSize), 
 			Mathf.CeilToInt(sampleRegionSize.z / cellSize)];
 
 		List<Vector3> points = new List<Vector3>(); //Punkte, die später im Spiel gezeichnet werden

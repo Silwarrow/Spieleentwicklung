@@ -1,5 +1,9 @@
 using UnityEngine;
 
+/// <summary>
+/// This class is responsible for generating a falloff map that can be used to create terrain that fades out towards the edges.
+/// </summary>
+
 public static class LS_FalloffGenerator
 {
     public static float[,] GenerateFalloffMap(int size)
