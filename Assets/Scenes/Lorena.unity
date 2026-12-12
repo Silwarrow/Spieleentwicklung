@@ -370,7 +370,7 @@ MonoBehaviour:
   - lod: 4
     visibleDstThreshold: 400
     useForCollider: 0
-  viewer: {fileID: 1458391029}
+  viewer: {fileID: 591523837}
   mapMaterial: {fileID: 2100000, guid: 34bc54363e23f414dbd6568c6ecb467a, type: 2}
 --- !u!1 &159083534
 GameObject:
@@ -591,6 +591,11 @@ Transform:
 --- !u!1 &423631102 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3792722635891085455, guid: 7697ae9a3bc04f449b123af8aa7e46a2, type: 3}
+  m_PrefabInstance: {fileID: 1019751742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &423631107 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4747582337031917006, guid: 7697ae9a3bc04f449b123af8aa7e46a2, type: 3}
   m_PrefabInstance: {fileID: 1019751742}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &455226627
@@ -1364,7 +1369,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1773611904}
     m_Modifications:
     - target: {fileID: 3792722635891085455, guid: 7697ae9a3bc04f449b123af8aa7e46a2, type: 3}
       propertyPath: m_Name
@@ -1376,15 +1381,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4747582337031917006, guid: 7697ae9a3bc04f449b123af8aa7e46a2, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 4747582337031917006, guid: 7697ae9a3bc04f449b123af8aa7e46a2, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 4747582337031917006, guid: 7697ae9a3bc04f449b123af8aa7e46a2, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 4747582337031917006, guid: 7697ae9a3bc04f449b123af8aa7e46a2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -2135,7 +2140,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 423631107}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1831874472
@@ -2473,4 +2479,3 @@ SceneRoots:
   - {fileID: 855184846}
   - {fileID: 189715221}
   - {fileID: 1773611904}
-  - {fileID: 1019751742}
