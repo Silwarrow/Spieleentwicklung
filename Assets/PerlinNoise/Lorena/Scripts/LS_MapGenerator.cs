@@ -15,8 +15,6 @@ public class LS_MapGenerator : MonoBehaviour
     }
    public DrawMode drawMode;
 
-    public LS_Noise.NormalizeMode normalizeMode;
-
     public LS_TerrainData terrainData;
     public LS_NoiseData noiseData;
     public LS_TextureData textureData;

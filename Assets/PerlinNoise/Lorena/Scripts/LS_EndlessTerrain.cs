@@ -150,6 +150,7 @@ public class LS_EndlessTerrain : MonoBehaviour
             {
                 //find point on perimiter that is closet to viewerposition and find the distance between that and if distance less than max view distance then make mesh object enabled
                 float viewerDstFromNearestEdge = Mathf.Sqrt(bounds.SqrDistance(viewerPosition));
+                Debug.Log($"Chunk {position} | Viewer {viewerPosition} | Distance {viewerDstFromNearestEdge}");
                 bool visible = viewerDstFromNearestEdge <= maxViewDst;
 
                 if (visible)
@@ -168,6 +169,8 @@ public class LS_EndlessTerrain : MonoBehaviour
                     }
                     if (lodIndex != previousLODIndex)
                     {
+                        Debug.Log($"Chunk {position}: LOD {previousLODIndex} -> {lodIndex}");
+
                         LODMesh lodMesh = lodMeshes[lodIndex];
                         if (lodMesh.hasMesh)
                         {
@@ -220,6 +223,7 @@ public class LS_EndlessTerrain : MonoBehaviour
 
         void OnMeshDataReceived(MeshData meshData)
         {
+
             mesh = meshData.CreateMesh();
             hasMesh = true;
 
@@ -227,6 +231,7 @@ public class LS_EndlessTerrain : MonoBehaviour
         }
         public void RequestMesh(MapData mapData)
         {
+
             hasRequestedMesh = true;
             mapGenerator.RequestMeshData(mapData, lod, OnMeshDataReceived);
         }
