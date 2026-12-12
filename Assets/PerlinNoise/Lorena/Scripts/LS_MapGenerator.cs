@@ -69,10 +69,17 @@ public class LS_MapGenerator : MonoBehaviour
 
     public void RequestMapData(Vector2 centre, Action<MapData> callback)
     {
+        textureData.UpdateMeshHeights(
+            terrainMaterial,
+            terrainData.minHeight,
+            terrainData.maxHeight
+        );
+
         ThreadStart threadStart = delegate
         {
             MapDataThread(centre, callback);
         };
+
         new Thread(threadStart).Start();
     }
 
@@ -133,7 +140,7 @@ public class LS_MapGenerator : MonoBehaviour
 
     MapData GenerateMapData(Vector2 centre)
     {
-        float[,] noiseMap = LS_Noise.GenerateNoiseMap(mapChunkSize + 2, mapChunkSize + 2, noiseData.seed, noiseData.noiseScale, noiseData.octaves, noiseData.persistance, noiseData.lacunarity, centre + noiseData.offset, normalizeMode); //vergiss nicht class namen zu ändern! Aufruf vom noise genertor //+ 2 ist für die bordersize
+        float[,] noiseMap = LS_Noise.GenerateNoiseMap(mapChunkSize + 2, mapChunkSize + 2, noiseData.seed, noiseData.noiseScale, noiseData.octaves, noiseData.persistance, noiseData.lacunarity, centre + noiseData.offset, noiseData.normalizeMode); //vergiss nicht class namen zu ändern! Aufruf vom noise genertor //+ 2 ist für die bordersize
 
         if (terrainData.useFalloff) {
 
@@ -153,11 +160,20 @@ public class LS_MapGenerator : MonoBehaviour
                 }
             }
         }
+        //textureData.UpdateMeshHeights(terrainMaterial, terrainData.minHeight, terrainData.maxHeight);
         return new MapData(noiseMap);
     }
 
     public void DrawMapInEditor()
     {
+        textureData.ApplyToMaterial(terrainMaterial);
+
+        textureData.UpdateMeshHeights(
+            terrainMaterial,
+            terrainData.minHeight,
+            terrainData.maxHeight
+        );
+
         MapData mapData = GenerateMapData(Vector2.zero);
 
         LS_MapDisplay display = FindAnyObjectByType<LS_MapDisplay>();

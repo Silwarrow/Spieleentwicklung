@@ -12,13 +12,50 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 784106ca15c3b6644b63a147d3ebcf13, type: 3}
   m_Name: Default Terrain
   m_EditorClassIdentifier: Assembly-CSharp::LS_TerrainData
+  autoUpdate: 1
   uniformScale: 2
   useFlatShading: 0
   useFalloff: 0
-  meshHeightMultiplier: 0
+  meshHeightMultiplier: 32.68
   meshHeightCurve:
     serializedVersion: 2
-    m_Curve: []
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.20993364
+      value: 0.021184368
+      inSlope: 0.25328612
+      outSlope: 0.25328612
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.36082795
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.8722314
+      value: 0.8638946
+      inSlope: 2.2088358
+      outSlope: 2.2088358
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.3271831
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4

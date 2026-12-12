@@ -12,6 +12,7 @@ public class UpdatableDataEditor : Editor
         if (GUILayout.Button("Update"))
         {
             data.NotifyOfUpdatedValues(); //aufruf der methode
+            EditorUtility.SetDirty(target); //notify that smth has changed
         }
     }
 }
