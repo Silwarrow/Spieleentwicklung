@@ -968,12 +968,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightController
   model: {fileID: 2004398610}
+  acceleration: 2
   speed: 10
-  xAcceleration: 20
-  gravity: -3
-  startHeight: 15
-  turnRate: 70
-  maxXRotation: 10
+  minSpeed: 10
+  maxSpeed: 50
+  speedDecreaseRate: 5
+  xAcceleration: 40
+  gravity: 3
+  uplift: 0
+  minUplift: 0
+  maxUplift: 30
+  upliftDecreaseRate: 2
+  yAcceleration: 30
+  startHeight: 50
+  turnRate: 50
+  maxXRotation: 20
   maxZRotation: 45
   rotationSharpness: 35
 --- !u!136 &591523841
