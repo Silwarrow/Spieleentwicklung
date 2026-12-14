@@ -1,12 +1,14 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
+using System;
 
 
 public class FlightController : MonoBehaviour
 {
     InputAction flyAction;
     public Transform model;
+    CharacterController controller;
 
     //speed
     [Range(0.1f, 1000f)] //upper limit arbitrary, lower limit currently there to prevent division by 0
@@ -60,13 +62,25 @@ public class FlightController : MonoBehaviour
         currentXSpeed = 0f;
     }
 
+    void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+    }
+
     // start is called before the first frame update
     void Start()
     {
         //you can find this action under Edit > Project Settings... > Input System Package
         flyAction = InputSystem.actions.FindAction("Fly");
         //starting position for the prototype scene
+        ResetPosition();
+    }
+
+    private void ResetPosition()
+    {
+        controller.enabled = false;
         transform.position = new Vector3(0f, startHeight, -30f);
+        controller.enabled = true;
     }
 
     // Update instead of FixedUpdate: the transform is moved directly (no Rigidbody),
@@ -145,8 +159,9 @@ public class FlightController : MonoBehaviour
             {
                 model.localRotation = Quaternion.identity;
             }
+            ResetPosition();
         }
-        transform.position += movement;
+        controller.Move(movement);
 
         //to do: research ray casting
     }
