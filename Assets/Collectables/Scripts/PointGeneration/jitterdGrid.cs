@@ -14,7 +14,7 @@ public class jitteredGrid : MonoBehaviour
 
     public bool useJitteredGrid = false; //true: Jittered-Grid-Variante, false: Poisson-Variante
     
-    public CollectiblesLibrary library; //librarys muss man  auch am script anh�ngen btw
+    public CollectiblesLibrary library; //librarys muss man  auch am script anhängen btw
 
     [Header("Point Settings")]
     public GameObject pointPrefab; // Prefab für die Punkte, die im Spiel angezeigt werden sollen
@@ -33,19 +33,19 @@ public class jitteredGrid : MonoBehaviour
     const int STEP = 500; // wichtig für die Poisson-Variante: verhindert Underflow bei großen L (z. B. 1000 Punkte pro Chunk)
 
     
-    Dictionary<Vector2Int, List<GameObject>> loadedChunks = new Dictionary<Vector2Int, List<GameObject>>(); // speichert für jeden geladenen Chunk die Liste der Kugeln, die in diesem Chunk erzeugt wurden   
-    HashSet<Vector3Int> collectedPoints = new HashSet<Vector3Int>(); // speichert die eindeutigen Nummern der Punkte, die schon eingesammelt wurden
-    Vector2Int lastCenterChunk; // speichert die Chunk-Koordinaten des Mittelpunkts, um zu erkennen, ob der Spieler in einen anderen Chunk gewechselt ist
+    Dictionary<Vector3Int, List<GameObject>> loadedChunks = new Dictionary<Vector3Int, List<GameObject>>(); // speichert für jeden geladenen Chunk die Liste der Kugeln, die in diesem Chunk erzeugt wurden   
+    HashSet<PointId> collectedPoints = new HashSet<PointId>(); // speichert die eindeutigen Nummern der Punkte, die schon eingesammelt wurden
+    Vector3Int lastCenterChunk; // speichert die Chunk-Koordinaten des Mittelpunkts, um zu erkennen, ob der Spieler in einen anderen Chunk gewechselt ist
     bool hasLoadedOnce = false; // speichert, ob die Punkte schon einmal geladen wurden, um zu verhindern, dass beim Start die Punkte doppelt geladen werden
 
 
     
     // gibt eine Liste an Punkten zurück, die im Chunk liegen. Jeder Punkt ist ein Vector2 (x,y). 
-    public List<ChunkPoint> PointsInChunk(int x, int y) // x und y sind die Chunkkoordinaten
+    public List<ChunkPoint> PointsInChunk(int x, int y, int z) // x und y sind die Chunkkoordinaten
     {
         
-        int seedVal = Hash(x, y); // deterministischer Seed für diesen Chunk. somit werden die Punkte immer gleich sein, auch wenn man den Chunk wieder verlässt und zurückkehrt
-        var rng = new System.Random(seedVal); // r enthält die Zufallszahlen für diesen Chunk. 
+        int seedVal = Hash(x, y, z); // seedVal wird durch die Chunk-Koordinaten und den Welt-Seed bestimmt. somit werden die Punkte immer gleich verteilt sein, bei gleichem Welt-Seed und gleichen Chunk Koordinaten
+        var rng = new System.Random(seedVal); // rng enthält die Zufallszahlen für diesen Chunk. diese werden ebenfalls immer gleich sein, bei gleichem Welt-Seed und gleichen Chunk Koordinaten
 
         
         // Bestimmt die Anzahl der Punkte in diesem Chunk.
@@ -56,7 +56,7 @@ public class jitteredGrid : MonoBehaviour
         }
         else
         {
-            double L = chunkSize * chunkSize * density;
+            double L = chunkSize * chunkSize * chunkSize * density;
             PointAmount = SamplePoisson(rng, L);
         }
       
@@ -66,20 +66,23 @@ public class jitteredGrid : MonoBehaviour
         float maxX = minX + chunkSize; 
         float minY = y * chunkSize; 
         float maxY = minY + chunkSize; 
+        float minZ = z * chunkSize; 
+        float maxZ = minZ + chunkSize; 
 
 
 
-        // generiert die Punkte im Chunk
+        // füllt eine Liste mit zufälligen Punkten im Chunk. Jeder Punkt ist ein Vector2 (x,y).
         var points = new List<ChunkPoint>(PointAmount); //liste enthällt für jeden Punkt im Chunk die Koordinaten (x,y)
         for (int i = 0; i < PointAmount; i++)
         {
             
             ChunkPoint point;
-            point.position = new Vector2(
+            point.position = new Vector3(
                 SampleUniform(rng, minX, maxX),
-                SampleUniform(rng, minY, maxY)
+                SampleUniform(rng, minY, maxY),
+                SampleUniform(rng, minZ, maxZ)
             );
-            point.typeIndex = rng.Next(0, library.pointSpheres.Length);
+            point.typeIndex = rng.Next(0, library.pointSpheres.Length); //wählt einen zufälligen Typ aus der Bibliothek. bestimmt die Farbe und Punktzahl
             points.Add(point);
         }
         
@@ -98,7 +101,7 @@ public class jitteredGrid : MonoBehaviour
     
 
     // Poisson-Variante: wählt eine Poisson-verteilte Zahl mit Erwartungswert L
-    static int SamplePoisson(System.Random r, double L)
+    static int SamplePoisson(System.Random rng, double L)
     {
         double left = L;
         int k = 0;
@@ -107,7 +110,7 @@ public class jitteredGrid : MonoBehaviour
         while (true)
         {
             k++;
-            p *= r.NextDouble();
+            p *= rng.NextDouble();
             while (p < 1.0 && left > 0.0)
             {
                 if (left > STEP)
@@ -132,8 +135,9 @@ public class jitteredGrid : MonoBehaviour
 
 
     // gibt einen deterministischen Seed für die Chunkkoordinaten zurück. Somit werden die Punkte immer gleich sein, auch wenn man den Chunk wieder verlässt und zurückkehrt  
-    // die langen zahlen sind primzahlen, die dafür sorgen, dass die Punkte gleichmäßig verteilt werden.  
-    int Hash(int x, int y)
+    // die langen zahlen sind primzahlen, die dafür sorgen, dass die Punkte gleichmäßig verteilt werden.
+    // Hash ist abhängig von den Chunkkoordinaten und dem Welt-Seed
+    int Hash(int x, int y, int z)
     {
         //unchecked: wenn die Zahl zu groß ist, schneide die oberen Bits ab und mache einfach weiter.
         //beispiel: 0xFFFFFFFF + 1 = 0x00000000, 0xFFFFFFFF + 2 = 0x00000001, usw.
@@ -145,7 +149,8 @@ public class jitteredGrid : MonoBehaviour
 
             h = Mix(h ^ (uint)x ^ 0x68E31DA4u); // ^ == XOR: wenn die Bits unterschiedlich sind, ist das Ergebnis 1, sonst 0. Beispiel: 1010 ^ 1100 = 0110   
             h = Mix(h ^ (uint)y ^ 0xB5297A4Du); 
-            return (int)h;
+            h = Mix(h ^ (uint)z ^ 0x1B873593u); 
+            return (int)h; //uint in int umwandeln. int ist signed, uint ist unsigned. 0xFFFFFFFF = -1 in int, 0xFFFFFFFF = 4294967295 in uint
         }
     }
 
@@ -156,8 +161,8 @@ public class jitteredGrid : MonoBehaviour
         //beispiel: 0xFFFFFFFF + 1 = 0x00000000, 0xFFFFFFFF + 2 = 0x00000001, usw.
         unchecked
         {
-            h ^= h >> 16;
-            h *= 0x85EBCA6Bu; 
+            h ^= h >> 16; // >>: bitweise Verschiebung nach rechts. Beispiel: 1010 >> 2 = 0010
+            h *= 0x85EBCA6Bu; // 0x85EBCA6B: primzahl, die dafür sorgt, dass die Punkte gleichmäßig verteilt werden 
             h ^= h >> 13;
             h *= 0xC2B2AE35u; //
             h ^= h >> 16;
@@ -169,7 +174,7 @@ public class jitteredGrid : MonoBehaviour
 // ---------------------------------Chunks laden / entladen------------------------------------------------------ //
 
 
-    // prüft jeden Frame, ob das target in einen anderen Chunk gewechselt ist. Nur dann werden Chunks geladen/entladen
+    // prüft jeden Frame, ob das target in einen anderen Chunk gewechselt ist. wenn ja, werden die neuen Punkte geladen und die alten Punkte entladen. 
     void Update()
     {
         if (pointPrefab == null || library == null)
@@ -183,16 +188,21 @@ public class jitteredGrid : MonoBehaviour
         // target != null: Position von target, target = null: Position von GameObject
 
         // centerChunk sind die Chunk-Koordinaten des Mittelpunkts
-        var centerChunk = new Vector2Int(
+        var centerChunk = new Vector3Int(
             Mathf.FloorToInt(center.x / chunkSize), //FloorToInt: abrunden
-            Mathf.FloorToInt(center.y / chunkSize));
+            Mathf.FloorToInt(center.y / chunkSize),
+            Mathf.FloorToInt(center.z / chunkSize));
 
-        if (hasLoadedOnce && centerChunk == lastCenterChunk) 
+
+        if (hasLoadedOnce && centerChunk == lastCenterChunk)
         {
             return; // noch im selben Chunk: nichts zu tun
         }
-        lastCenterChunk = centerChunk; // merke die Chunk-Koordinaten des Mittelpunkts, damit man beim nächsten Frame erkennen kann, ob man in einen anderen Chunk gewechselt ist
-        hasLoadedOnce = true;
+
+        //ab hier: der Spieler ist in einen anderen Chunk gewechselt, also müssen wir die Punkte neu laden
+
+        lastCenterChunk = centerChunk; // neue Mittelpunkt-Koordinaten merken, damit man beim nächsten Frame erkennen kann, ob man in einen anderen Chunk gewechselt ist
+        hasLoadedOnce = true; //wird nur nach dem ersten frame auf true gesetzt und bleibt dann immer true, damit man weiß, dass die Punkte schon einmal geladen wurden
 
 
         // durchlaufe alle Chunks im Sichtbereich und lade die, die noch nicht geladen sind
@@ -200,61 +210,78 @@ public class jitteredGrid : MonoBehaviour
         {
             for (int dy = -viewDistanceInChunks; dy <= viewDistanceInChunks; dy++) //von ganz unten bis ganz oben im Sichtbereich
             {
-                var chunk = new Vector2Int(centerChunk.x + dx, centerChunk.y + dy);
-                if (!loadedChunks.ContainsKey(chunk))
-                    LoadChunk(chunk.x, chunk.y);
+                for (int dz = -viewDistanceInChunks; dz <= viewDistanceInChunks; dz++)
+                {
+                    // berechne die Chunk-Koordinaten
+                    var chunk = new Vector3Int(centerChunk.x + dx, centerChunk.y + dy, centerChunk.z + dz); 
+                    if (!loadedChunks.ContainsKey(chunk)) //wenn der Chunk noch nicht geladen ist, lade ihn. chunk ist nicht geladen, wenn seine koordinaten nicht im Dictionary enthalten sind
+                        LoadChunk(chunk.x, chunk.y, chunk.z);
+                }
             }
         }
 
 
+
         // entlade alle Chunks, die nicht mehr im Sichtbereich liegen
         // (erst sammeln, dann entfernen: man darf ein Dictionary nicht verändern, während man es durchläuft)
-        var toUnload = new List<Vector2Int>();
-        foreach (var entry in loadedChunks)
+        var toUnload = new List<Vector3Int>();
+        foreach (var entry in loadedChunks) //durchläuft alle geladenen Chunks
         {
-            if (Mathf.Abs(entry.Key.x - centerChunk.x) > viewDistanceInChunks ||
-                Mathf.Abs(entry.Key.y - centerChunk.y) > viewDistanceInChunks)
-                toUnload.Add(entry.Key);
+            if (Mathf.Abs(entry.Key.x - centerChunk.x) > viewDistanceInChunks || //wenn sich ein geladener chunk nicht mehr innerhalb der viewDistance befindet...
+                Mathf.Abs(entry.Key.y - centerChunk.y) > viewDistanceInChunks ||
+                Mathf.Abs(entry.Key.z - centerChunk.z) > viewDistanceInChunks)
+                toUnload.Add(entry.Key); //...dann füge ihn der Liste der zu entladenden Chunks hinzu
         }
         foreach (var chunk in toUnload)
-            UnloadChunk(chunk);
+        {
+            UnloadChunk(chunk); //...und entlade alle Chunks aus der Liste
+        }
+            
     }
 
 
-    // erzeugt für jeden Punkt des Chunks eine Kugel (außer er wurde schon eingesammelt)
-    void LoadChunk(int x, int y)
+
+    // wird für jeden Chunk im Sichtbereich aufgerufen, der noch nicht geladen ist. erzeugt für jeden Punkt des Chunks eine Kugel (außer die Punkte, die schon eingesammelt wurden)
+    void LoadChunk(int x, int y, int z)
     {
-        var points = PointsInChunk(x, y);
-        var spheres = new List<GameObject>(points.Count);
+        var points = PointsInChunk(x, y, z);
+        var spheres = new List<GameObject>(points.Count); 
 
         for (int i = 0; i < points.Count; i++)
         {
-            var id = new Vector3Int(x, y, i); // eindeutige Nummer dieses Punktes
-            if (collectedPoints.Contains(id)) continue; // schon eingesammelt: nicht noch einmal erzeugen
+            var id = new PointId(new Vector3Int(x, y, z), i); //i ist eine eindeutige Nummer dieses Punktes.
+            if (collectedPoints.Contains(id)) //wenn der Punkt schon eingesammelt wurde. 
+            {
+                continue; // nicht noch einmal erzeugen. continue: skippe den Rest der Schleife und gehe zum nächsten Punkt
+            }
 
-            var position = new Vector3(points[i].position.x, points[i].position.y, 0f);
+            //Kugel erzeugen und initialisieren
+            var position = points[i].position;
             GameObject sphere = Instantiate(pointPrefab, position, Quaternion.identity, transform); // transform: als Kind dieses GameObjects, damit die Hierarchie aufgeräumt bleibt
-            sphere.GetComponent<SphereLogic>().Init(library.pointSpheres[points[i].typeIndex], id, this); //
+            sphere.GetComponent<SphereLogic>().Init(library.pointSpheres[points[i].typeIndex], id, this); // Kugel bekommt die Daten aus der Bibliothek, die eindeutige Nummer und eine Referenz auf den Spawner (damit die Kugel sich selbst als eingesammelt markieren kann)
             spheres.Add(sphere);
         }
 
-        loadedChunks.Add(new Vector2Int(x, y), spheres);
+        loadedChunks.Add(new Vector3Int(x, y, z), spheres);
     }
 
 
-    // zerstört alle Kugeln des Chunks
-    void UnloadChunk(Vector2Int chunk)
+    // zerstört alle Kugeln aus den Chunks, die nicht mehr im Sichtbereich liegen und entfernt sie aus dem Dictionary
+    void UnloadChunk(Vector3Int chunk)
     {
         foreach (var sphere in loadedChunks[chunk])
         {
-            if (sphere != null) Destroy(sphere); // null: wurde schon durch Einsammeln zerstört
+            if (sphere != null) // !null: wurde noch nicht durch Einsammeln zerstört
+            {
+                Destroy(sphere); 
+            }
         }
         loadedChunks.Remove(chunk);
     }
 
 
     // wird von der Kugel aufgerufen, wenn sie eingesammelt wurde
-    public void MarkCollected(Vector3Int id)
+    public void MarkCollected(PointId id)
     {
         collectedPoints.Add(id);
     }
@@ -263,7 +290,7 @@ public class jitteredGrid : MonoBehaviour
 // ---------------------------------Zeichnen------------------------------------------------------ //
 
     
-    // zeigt die Punkte der Chunks rund um "target" als Gizmos in der Scene-View (XY-Ebene)
+    // zeichnet die Chunk-Grenzen im Editor, damit man sehen kann, wo die Chunks liegen
     void OnDrawGizmos()
     {
         if (showChunkGrid == false) {
@@ -275,19 +302,24 @@ public class jitteredGrid : MonoBehaviour
         //Chunk-Koordinaten des Mittelpunkts
         int centerX = Mathf.FloorToInt(center.x / chunkSize);
         int centerY = Mathf.FloorToInt(center.y / chunkSize);
+        int centerZ = Mathf.FloorToInt(center.z / chunkSize);
 
-        // durchlaufe alle Chunks im Sichtbereich und zeichne die Punkte
+        // zeichne die Chunks im Sichtbereich als Wireframe-Quader
         for (int dx = -viewDistanceInChunks; dx <= viewDistanceInChunks; dx++) //von ganz links bis ganz rechts im Sichtbereich
         {
             for (int dy = -viewDistanceInChunks; dy <= viewDistanceInChunks; dy++) //von ganz unten bis ganz oben im Sichtbereich
             {
-                // x und y sind die Chunk-Koordinaten des aktuellen Chunks
-                int x = centerX + dx; 
-                int y = centerY + dy; 
+                for (int dz = -viewDistanceInChunks; dz <= viewDistanceInChunks; dz++)
+                {
+                    // x und y sind die Chunk-Koordinaten des aktuellen Chunks
+                    int x = centerX + dx; 
+                    int y = centerY + dy; 
+                    int z = centerZ + dz; 
 
-                Gizmos.color = new Color(1f, 1f, 1f, 0.15f);
-                Vector3 c = new Vector3((x + 0.5f) * chunkSize, (y + 0.5f) * chunkSize, 0f);
-                Gizmos.DrawWireCube(c, new Vector3(chunkSize, chunkSize, 0f));
+                    Gizmos.color = new Color(1f, 1f, 1f, 0.15f);
+                    Vector3 c = new Vector3((x + 0.5f) * chunkSize, (y + 0.5f) * chunkSize, (z + 0.5f) * chunkSize);
+                    Gizmos.DrawWireCube(c, new Vector3(chunkSize, chunkSize, chunkSize));
+                }
                 
             }
         }
@@ -298,6 +330,37 @@ public class jitteredGrid : MonoBehaviour
 // ein Punkt im Chunk: Position und Nummer der Kugel-Art in library.pointSpheres
 public struct ChunkPoint
 {
-    public Vector2 position;
+    public Vector3 position;
     public int typeIndex;
+}
+
+
+public struct PointId : System.IEquatable<PointId>
+{
+    public Vector3Int chunk;
+    public int index;
+
+    public PointId(Vector3Int chunk, int index)
+    {
+        this.chunk = chunk;
+        this.index = index;
+    }
+
+    public bool Equals(PointId other)
+    {
+        return chunk == other.chunk && index == other.index;
+    }
+
+    public override bool Equals(object obj)
+    {
+        return obj is PointId other && Equals(other);
+    }
+
+    public override int GetHashCode()
+    {
+        unchecked
+        {
+            return (chunk.GetHashCode() * 397) ^ index;
+        }
+    }
 }

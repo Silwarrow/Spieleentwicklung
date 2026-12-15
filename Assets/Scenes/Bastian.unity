@@ -611,7 +611,7 @@ MonoBehaviour:
   worldSeed: 0
   target: {fileID: 440198019}
   chunkSize: 10
-  viewDistanceInChunks: 5
+  viewDistanceInChunks: 2
   showChunkGrid: 1
 --- !u!4 &819711277
 Transform:

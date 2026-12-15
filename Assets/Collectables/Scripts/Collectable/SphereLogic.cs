@@ -9,7 +9,7 @@ public class SphereLogic : MonoBehaviour
 
     private SphereData sphereData;
 
-    private Vector3Int pId;
+    private PointId pId;
     private jitteredGrid owner;
 
 
@@ -19,7 +19,8 @@ public class SphereLogic : MonoBehaviour
         hasBeenTouched = false;
     }
 
-    public void Init(SphereData data, Vector3Int pointId, jitteredGrid spawner)
+    // Initialisiert die Kugel mit den Daten aus der Bibliothek, der eindeutigen Nummer und einer Referenz auf den Spawner
+    public void Init(SphereData data, PointId pointId, jitteredGrid spawner)
     {
         sphereData = data;
         pId = pointId;

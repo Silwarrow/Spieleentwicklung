@@ -30,7 +30,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.35, y: 1.35, z: 1.35}
+  m_LocalScale: {x: 4.02, y: 4.02, z: 4.02}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
@@ -125,4 +125,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59887320d3cfe5844921d3bc74913051, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SphereLogic
-  library: {fileID: 11400000, guid: fb6913f6710b5b8449ea375e800b04df, type: 2}
