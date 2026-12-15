@@ -14,9 +14,9 @@ public class WalkController : MonoBehaviour
     CharacterController controller;
     FlightController flightController;
 
-    public float speed = 12f;
-    public float acceleration = 9f;
-    public float deceleration = 6f;
+    public float speed = 9f;
+    public float acceleration = 20f;
+    public float deceleration = 10f;
     Vector3 horizontalVelocity;
     public float turnSpeed = 95f; // degrees per second
     public float jumpHeight = 1.5f;

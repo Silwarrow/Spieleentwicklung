@@ -924,7 +924,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4819e95284a604541b2c138561e213d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WalkController
-  speed: 6
+  speed: 9
+  acceleration: 20
+  deceleration: 10
   turnSpeed: 95
   jumpHeight: 1.5
   gravity: -20
@@ -968,22 +970,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightController
   model: {fileID: 2004398610}
-  acceleration: 2
   speed: 10
   minSpeed: 10
   maxSpeed: 50
   speedDecreaseRate: 5
-  xAcceleration: 40
   gravity: 3
   uplift: 0
   minUplift: 0
   maxUplift: 30
   upliftDecreaseRate: 2
-  yAcceleration: 30
   startHeight: 50
+  heightChangeRate: 40
+  wSForwardsBackwardsImpact: 0.25
+  maxPitch: 20
+  maxTilt: 45
+  xAcceleration: 40
   turnRate: 50
-  maxXRotation: 20
-  maxZRotation: 45
   rotationSharpness: 35
 --- !u!136 &591523841
 CapsuleCollider:
