@@ -14,7 +14,10 @@ public class WalkController : MonoBehaviour
     CharacterController controller;
     FlightController flightController;
 
-    public float speed = 6f;
+    public float speed = 12f;
+    public float acceleration = 9f;
+    public float deceleration = 6f;
+    Vector3 horizontalVelocity;
     public float turnSpeed = 95f; // degrees per second
     public float jumpHeight = 1.5f;
     public float gravity = -20f;
@@ -80,7 +83,10 @@ public class WalkController : MonoBehaviour
 
         verticalVelocity += gravity * Time.deltaTime;
 
-        Vector3 velocity = direction * speed + Vector3.up * verticalVelocity;
+        Vector3 targetVelocity = direction * speed;
+        float rate = direction.sqrMagnitude > 0.01f ? acceleration : deceleration;
+        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, rate * Time.deltaTime);
+        Vector3 velocity = horizontalVelocity + Vector3.up * verticalVelocity;
         controller.Move(velocity * Time.deltaTime);
     }
 
