@@ -2,23 +2,18 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// es wird ein Grid erstellt mit einer bestimmten Dichte an Punkten pro chunk. Es gibt zwei Varianten für die Punkteverteilung:
-/// 1. Poisson-Variante: die Anzahl der Punkte pro Chunk ist Poisson-verteilt. Die Punkte werden zufällig im Chunk verteilt.
-/// 2. Jittered-Grid-Variante: die Anzahl der Punkte pro Chunk ist konstant. Kann mit "pointsPerChunk" festgelegt werden
-/// mit useJitteredGrid kann zwischen den beiden Varianten gewechselt werden.
+/// es wird ein Grid erstellt mit einer bestimmten Dichte an Punkten pro chunk.
+/// die Anzahl der Punkte pro Chunk ist konstant. Kann mit "pointsPerChunk" festgelegt werden
 /// </summary>
 
 public class jitteredGrid : MonoBehaviour
 {
 
 
-    public bool useJitteredGrid = false; //true: Jittered-Grid-Variante, false: Poisson-Variante
-    
     public CollectiblesLibrary library; //librarys muss man  auch am script anhängen btw
 
     [Header("Point Settings")]
     public GameObject pointPrefab; // Prefab für die Punkte, die im Spiel angezeigt werden sollen
-    public float density = 1.3f;
     public int pointsPerChunk = 1;
     public int worldSeed = 0;
 
@@ -28,9 +23,6 @@ public class jitteredGrid : MonoBehaviour
     public float chunkSize = 10f;    // Kantenlänge eines Chunks    
     public int viewDistanceInChunks = 3; // wie viele Chunks in jede Richtung angezeigt werden sollen
     public bool showChunkGrid = true; 
-
-    
-    const int STEP = 500; // wichtig für die Poisson-Variante: verhindert Underflow bei großen L (z. B. 1000 Punkte pro Chunk)
 
     
     Dictionary<Vector3Int, List<GameObject>> loadedChunks = new Dictionary<Vector3Int, List<GameObject>>(); // speichert für jeden geladenen Chunk die Liste der Kugeln, die in diesem Chunk erzeugt wurden   
@@ -49,16 +41,7 @@ public class jitteredGrid : MonoBehaviour
 
         
         // Bestimmt die Anzahl der Punkte in diesem Chunk.
-        int PointAmount;
-        if (useJitteredGrid == true)
-        {
-            PointAmount = pointsPerChunk;
-        }
-        else
-        {
-            double L = chunkSize * chunkSize * chunkSize * density;
-            PointAmount = SamplePoisson(rng, L);
-        }
+        int PointAmount = pointsPerChunk;
       
         
         // bestimmt die Ecken des Chunk Rechtecks
@@ -95,38 +78,6 @@ public class jitteredGrid : MonoBehaviour
     {
         return (float)(rng.NextDouble() * (max - min) + min); //wählt eine zufällige Zahl zwischen min und max
         // rng.NextDouble(): gibt eine zufällige Zahl zwischen 0 und 1 zurück
-    }
-
-    
-    
-
-    // Poisson-Variante: wählt eine Poisson-verteilte Zahl mit Erwartungswert L
-    static int SamplePoisson(System.Random rng, double L)
-    {
-        double left = L;
-        int k = 0;
-        double p = 1.0;
-
-        while (true)
-        {
-            k++;
-            p *= rng.NextDouble();
-            while (p < 1.0 && left > 0.0)
-            {
-                if (left > STEP)
-                {
-                    p *= System.Math.Exp(STEP);
-                    left -= STEP;
-                }
-                else
-                {
-                    p *= System.Math.Exp(left);
-                    left = 0.0;
-                }
-            }
-            if (p <= 1.0) break;
-        }
-        return k - 1;
     }
 
     

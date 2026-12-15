@@ -274,7 +274,7 @@ Transform:
   m_GameObject: {fileID: 1696854}
   serializedVersion: 2
   m_LocalRotation: {x: 0.17842482, y: -0.0000000023332087, z: 4.230914e-10, w: 0.98395354}
-  m_LocalPosition: {x: 0.28263, y: 3.18797, z: -37.73147}
+  m_LocalPosition: {x: 0.28263, y: 4.18797, z: -37.73147}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -989,7 +989,7 @@ Transform:
   m_GameObject: {fileID: 472815162}
   serializedVersion: 2
   m_LocalRotation: {x: 0.17842482, y: -0.0000000023332087, z: 4.2309145e-10, w: 0.98395354}
-  m_LocalPosition: {x: 0.28263, y: 3.18797, z: -37.73147}
+  m_LocalPosition: {x: 0.28263, y: 4.18797, z: -37.73147}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1140,8 +1140,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59887320d3cfe5844921d3bc74913051, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PillarLogic
-  library: {fileID: 11400000, guid: fb6913f6710b5b8449ea375e800b04df, type: 2}
-  sphereIndex: 2
 --- !u!65 &1131339893
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1267,8 +1265,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59887320d3cfe5844921d3bc74913051, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PillarLogic
-  library: {fileID: 11400000, guid: fb6913f6710b5b8449ea375e800b04df, type: 2}
-  sphereIndex: 0
 --- !u!65 &1276155006
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1571,7 +1567,7 @@ Transform:
   m_GameObject: {fileID: 1782497971}
   serializedVersion: 2
   m_LocalRotation: {x: 0.17842482, y: -0.0000000023332087, z: 4.2309145e-10, w: 0.98395354}
-  m_LocalPosition: {x: 0.28263, y: 3.18797, z: -37.73147}
+  m_LocalPosition: {x: 0.28263, y: 4.18797, z: -37.73147}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1745,7 +1741,7 @@ Transform:
   m_GameObject: {fileID: 1911033546}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -30}
+  m_LocalPosition: {x: 0, y: 1, z: -30}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1765,10 +1761,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4819e95284a604541b2c138561e213d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WalkController
-  speed: 6
+  speed: 9
+  acceleration: 20
+  deceleration: 10
   turnSpeed: 95
   jumpHeight: 1.5
   gravity: -20
+  launchSpeed: 25
+  launchDrag: 12
+  handoffSpeed: 3
+  launchSteering: 0.5
   flyCam: {fileID: 472815165}
   walkCam: {fileID: 1782497974}
 --- !u!143 &1911033549
@@ -1810,12 +1812,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlightController
   model: {fileID: 1335345910}
   speed: 10
-  xAcceleration: 20
+  minSpeed: 25
+  maxSpeed: 50
+  speedDecreaseRate: 5
   gravity: -3
+  uplift: 0
+  minUplift: 0
+  maxUplift: 30
+  upliftDecreaseRate: 2
   startHeight: 15
+  heightChangeRate: 40
+  wSForwardsBackwardsImpact: 0.25
+  maxPitch: 20
+  maxTilt: 45
+  xAcceleration: 20
   turnRate: 70
-  maxXRotation: 10
-  maxZRotation: 45
   rotationSharpness: 35
 --- !u!136 &1911033551
 CapsuleCollider:
@@ -1996,8 +2007,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59887320d3cfe5844921d3bc74913051, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PillarLogic
-  library: {fileID: 11400000, guid: fb6913f6710b5b8449ea375e800b04df, type: 2}
-  sphereIndex: 1
 --- !u!1 &2008895308
 GameObject:
   m_ObjectHideFlags: 0
