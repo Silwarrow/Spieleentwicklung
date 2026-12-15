@@ -7,6 +7,9 @@ using Unity.Cinemachine;
 [RequireComponent(typeof(FlightController))]
 public class WalkController : MonoBehaviour
 {
+    enum State { Walking, Launching, Flying }
+    State state = State.Walking;
+
     InputAction moveAction;
     InputAction jumpAction;
     InputAction toggleFlightAction;
@@ -22,20 +25,21 @@ public class WalkController : MonoBehaviour
     public float jumpHeight = 1.5f;
     public float gravity = -20f;
 
+    public float launchSpeed = 25f;
+    public float launchDrag = 12f; //How fast the upward burst gets slowed down by "air resistance"
+    public float handoffSpeed = 3f; // the speedvalue where FlightController takes over from WalkControler
+    public float launchSteering = 0.5f;
+    float launchVelocity;
     float verticalVelocity;
     float yaw;
     public CinemachineCamera flyCam;
     public CinemachineCamera walkCam;
-    bool isFlying = true; // changed to true for next prototype, since you start in the air TODO: change to false or just declarate
 
     void Awake()
     {
         controller = GetComponent<CharacterController>();
         flightController = GetComponent<FlightController>();
-
-        //game starts in walk mode (changed to true for next prototype, since you start in the air + added controller.enabled = false;) TODO: Change back
-        flightController.enabled = true;
-        //controller.enabled = false; //commented out for possibly being unnecessary?
+        flightController.enabled = false; // game starts in walk mode
     }
 
     void Start()
@@ -45,7 +49,8 @@ public class WalkController : MonoBehaviour
         moveAction = InputSystem.actions.FindAction("Move", true);
         jumpAction = InputSystem.actions.FindAction("Jump", true);
         toggleFlightAction = InputSystem.actions.FindAction("ToggleFlight", true);
-        SetCameraPriority(isFlying);
+        yaw = transform.eulerAngles.y;
+        SetCameraPriority(false);
     }
 
     void Update()
@@ -53,12 +58,14 @@ public class WalkController : MonoBehaviour
         //toggle is read in Update, since button presses can be missed in FixedUpdate
         if (toggleFlightAction.WasPressedThisFrame())
         {
-            SetFlying(!isFlying);
+            if (state == State.Walking && controller.isGrounded) StartLaunch();
+            else if (state == State.Flying) Land();
         }
 
-        if (!isFlying)
+        switch (state)
         {
-            Walk();
+            case State.Walking:   Walk();   break;
+            case State.Launching: Launch(); break;
         }
     }
 
@@ -86,58 +93,61 @@ public class WalkController : MonoBehaviour
         Vector3 targetVelocity = direction * speed;
         float rate = direction.sqrMagnitude > 0.01f ? acceleration : deceleration;
         horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, rate * Time.deltaTime);
-        Vector3 velocity = horizontalVelocity + Vector3.up * verticalVelocity;
-        controller.Move(velocity * Time.deltaTime);
+
+        controller.Move((horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
     }
 
-    void SetFlying(bool flying)
+    void StartLaunch()
     {
-        isFlying = flying;
+        state = State.Launching;
+        launchVelocity = launchSpeed;
+        verticalVelocity = 0f;
+        SetCameraPriority(true);
+    }
 
-        if (flying)
-        {
-            //CharacterController would fight FlightController's direct transform.position writes
-            //to do: check if the above is true, following line commented out for gliding prototype
-            //controller.enabled = false;
-            flightController.enabled = true;
-        }
-        else
-        {
-            flightController.enabled = false;
+    void Launch()
+    {
+        // keep some horizontal momentum, allow slight steering (Illusion of control)
+        Vector2 input = moveAction.ReadValue<Vector2>();
+        Vector3 steer = transform.forward * input.y * speed * launchSteering;
+        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, steer, deceleration * Time.deltaTime);
 
-            //keep the heading when landing
-            yaw = transform.eulerAngles.y;
+        controller.Move((horizontalVelocity + Vector3.up * launchVelocity) * Time.deltaTime);
+        launchVelocity -= launchDrag * Time.deltaTime;
+
+        if (launchVelocity <= handoffSpeed)
+            StartFlying();
+    }
+
+    void StartFlying()
+    {
+        state = State.Flying;
+        flightController.enabled = true;
+        flightController.SetInitialVerticalSpeed(launchVelocity); // smooth handoff
+    }
+
+    void Land()
+    {
+        state = State.Walking;
+        flightController.enabled = false;
+
+        yaw = transform.eulerAngles.y; // keep heading
+        horizontalVelocity = Vector3.zero;
+        verticalVelocity = 0f;
 
             //so the model stands upright while walking
-            if (flightController.model != null)
+        if (flightController.model != null)
             {
-                flightController.model.localRotation = Quaternion.identity;
+            flightController.model.localRotation = Quaternion.identity;
             }
 
-            verticalVelocity = 0f;
-            //controller.enabled = true;
-        }
-        SetCameraPriority(flying);
+        SetCameraPriority(false);
     }
-    // so that camera knows, when it is active
+
     void SetCameraPriority(bool flying)
     {
         if (flyCam == null || walkCam == null) return;
-        if (flying)
-        {
-            flyCam.Priority.Value = 20;
-        }
-        else
-        {
-            flyCam.Priority.Value = 10;
-        }
-        if (flying)
-        {
-            walkCam.Priority.Value = 10;
-        }
-        else
-        {
-            walkCam.Priority.Value = 20;
-        }
+        flyCam.Priority.Value = flying ? 20 : 10;
+        walkCam.Priority.Value = flying ? 10 : 20;
     }
 }

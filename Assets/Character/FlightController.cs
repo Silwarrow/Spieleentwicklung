@@ -72,8 +72,11 @@ public class FlightController : MonoBehaviour
     {
         //you can find this action under Edit > Project Settings... > Input System Package
         flyAction = InputSystem.actions.FindAction("Fly");
-        //starting position for the prototype scene
-        ResetPosition();
+    }
+
+    public void SetInitialVerticalSpeed(float v)
+    {
+        currentYMovement = v;
     }
 
     private void ResetPosition()
