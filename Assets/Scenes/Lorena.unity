@@ -927,8 +927,8 @@ MonoBehaviour:
   gravity: -20
   launchSpeed: 25
   launchDrag: 12
-  handoffSpeed: 3
-  launchSteering: 0.5
+  handoffSpeed: 15
+  launchSteering: 20
   flyCam: {fileID: 1831874475}
   walkCam: {fileID: 976128406}
 --- !u!143 &591523839
@@ -971,12 +971,12 @@ MonoBehaviour:
   model: {fileID: 2004398610}
   speed: 10
   minSpeed: 10
-  maxSpeed: 50
+  maxSpeed: 30
   speedDecreaseRate: 5
   gravity: 3
   uplift: 0
   minUplift: 0
-  maxUplift: 30
+  maxUplift: 15
   upliftDecreaseRate: 2
   startHeight: 50
   heightChangeRate: 40

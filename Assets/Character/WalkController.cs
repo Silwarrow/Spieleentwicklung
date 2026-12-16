@@ -58,7 +58,7 @@ public class WalkController : MonoBehaviour
         //toggle is read in Update, since button presses can be missed in FixedUpdate
         if (toggleFlightAction.WasPressedThisFrame())
         {
-            if (state == State.Walking && controller.isGrounded) StartLaunch();
+            if (state == State.Walking) StartLaunch();
             else if (state == State.Flying) Land();
         }
 
