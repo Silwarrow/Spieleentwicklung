@@ -14,39 +14,39 @@ public static class LS_MeshGenerator
         int meshSimplificationIncrement =
             (levelOfDetail == 0) ? 1 : levelOfDetail * 2;
 
-        int borderedSize = heightMap.GetLength(0);
+        int borderedSize = heightMap.GetLength(0); 
 
         // The visible mesh extends from index 1 to borderedSize - 2.
         int lastMeshIndex = borderedSize - 2;
         int meshWidth = lastMeshIndex - 1;
 
-        float topLeftX = -meshWidth / 2f;
-        float topLeftZ = meshWidth / 2f;
+        float topLeftX = -meshWidth / 2f; 
+        float topLeftZ = meshWidth / 2f; 
 
  
-        List<int> sampleCoordinates = new List<int>();
+        List<int> sampleCoordinates = new List<int>(); //
 
         sampleCoordinates.Add(0); 
         sampleCoordinates.Add(1); 
 
         for (int i = 1 + meshSimplificationIncrement;
              i < lastMeshIndex;
-             i += meshSimplificationIncrement)
+             i += meshSimplificationIncrement)  
         {
             sampleCoordinates.Add(i);
         }
 
-        if (sampleCoordinates[sampleCoordinates.Count - 1] != lastMeshIndex)
+        if (sampleCoordinates[sampleCoordinates.Count - 1] != lastMeshIndex) 
         {
             sampleCoordinates.Add(lastMeshIndex);
         }
 
         sampleCoordinates.Add(borderedSize - 1); 
 
-        int samplesPerLine = sampleCoordinates.Count;
+        int samplesPerLine = sampleCoordinates.Count; 
         int verticesPerLine = samplesPerLine - 2;
 
-        MeshData meshData = new MeshData(verticesPerLine, useFlatShading);
+        MeshData meshData = new MeshData(verticesPerLine, useFlatShading); 
 
         int[,] vertexIndicesMap = new int[samplesPerLine, samplesPerLine];
 

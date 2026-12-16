@@ -13,16 +13,24 @@ public class jitteredGrid : MonoBehaviour
     public CollectiblesLibrary library; //librarys muss man  auch am script anhängen btw
 
     [Header("Point Settings")]
-    public GameObject pointPrefab; // Prefab für die Punkte, die im Spiel angezeigt werden sollen
+    public GameObject pointPrefab;           // Im Inspector auf das Prefab der Kugel setzen
     public int pointsPerChunk = 1;
     public int worldSeed = 0;
 
 
     [Header("Chunk Settings")]
-    public Transform target; // z. B. Kamera oder Spieler
-    public float chunkSize = 10f;    // Kantenlänge eines Chunks    
-    public int viewDistanceInChunks = 3; // wie viele Chunks in jede Richtung angezeigt werden sollen
-    public bool showChunkGrid = true; 
+    public Transform target;                 // Im Inspector auf das Spieler setzen
+    public float chunkSize = 10f;            // Kantenlänge eines Chunks    
+    public int viewDistanceInChunks = 3;     // wie viele Chunks in jede Richtung angezeigt werden sollen
+    public bool showChunkGrid = true;
+
+    [Header("Terrain")]
+    public bool avoidTerrain = true;
+    public LayerMask terrainMask;            // Im Inspector auf "Terrain" stellen
+    public float rayStartY = 1000f;          // muss über dem höchsten Terrainpunkt liegen. auf dieser Höhe wird ein Raycast gestartet (geschätzter wert)
+    public float minHeightAboveTerrain = 2f; // Sicherheitsabstand zum Boden, damit Kugeln nicht in den Boden clippen
+
+    bool needsRetry; // true, wenn ein Chunk wegen fehlender Terrain-Collider noch nicht geladen werden konnte
 
     
     Dictionary<Vector3Int, List<GameObject>> loadedChunks = new Dictionary<Vector3Int, List<GameObject>>(); // speichert für jeden geladenen Chunk die Liste der Kugeln, die in diesem Chunk erzeugt wurden   
@@ -145,7 +153,7 @@ public class jitteredGrid : MonoBehaviour
             Mathf.FloorToInt(center.z / chunkSize));
 
 
-        if (hasLoadedOnce && centerChunk == lastCenterChunk)
+        if (hasLoadedOnce && centerChunk == lastCenterChunk && !needsRetry)
         {
             return; // noch im selben Chunk: nichts zu tun
         }
@@ -154,7 +162,7 @@ public class jitteredGrid : MonoBehaviour
 
         lastCenterChunk = centerChunk; // neue Mittelpunkt-Koordinaten merken, damit man beim nächsten Frame erkennen kann, ob man in einen anderen Chunk gewechselt ist
         hasLoadedOnce = true; //wird nur nach dem ersten frame auf true gesetzt und bleibt dann immer true, damit man weiß, dass die Punkte schon einmal geladen wurden
-
+        needsRetry = false; // true, wenn ein Chunk wegen fehlender Terrain-Collider noch nicht geladen werden konnte (Lod nicht 0). dann wird beim nächsten Frame erneut versucht, den Chunk zu laden
 
         // durchlaufe alle Chunks im Sichtbereich und lade die, die noch nicht geladen sind
         for (int dx = -viewDistanceInChunks; dx <= viewDistanceInChunks; dx++) //von ganz links bis ganz rechts im Sichtbereich
@@ -166,7 +174,11 @@ public class jitteredGrid : MonoBehaviour
                     // berechne die Chunk-Koordinaten
                     var chunk = new Vector3Int(centerChunk.x + dx, centerChunk.y + dy, centerChunk.z + dz); 
                     if (!loadedChunks.ContainsKey(chunk)) //wenn der Chunk noch nicht geladen ist, lade ihn. chunk ist nicht geladen, wenn seine koordinaten nicht im Dictionary enthalten sind
-                        LoadChunk(chunk.x, chunk.y, chunk.z);
+                        
+                        if (!LoadChunk(chunk.x, chunk.y, chunk.z)) // false, wenn der Chunk noch nicht geladen werden konnte (Terrain-Collider fehlt noch)
+                        {
+                            needsRetry = true;
+                        } 
                 }
             }
         }
@@ -192,12 +204,17 @@ public class jitteredGrid : MonoBehaviour
 
 
 
-    // wird für jeden Chunk im Sichtbereich aufgerufen, der noch nicht geladen ist. erzeugt für jeden Punkt des Chunks eine Kugel (außer die Punkte, die schon eingesammelt wurden)
-    void LoadChunk(int x, int y, int z)
+    // erzeugt für jeden Punkt des Chunks eine Kugel. wird für jeden Chunk im Sichtbereich aufgerufen, der noch nicht geladen ist. 
+    // Gibt false zurück, wenn der Terrainchunk noch nicht geladen werden konnte (Lod nicht 0).
+    // überspringt Punkte, die schon eingesammelt wurden oder unter dem Terrain liegen
+    bool LoadChunk(int x, int y, int z)
     {
-        var points = PointsInChunk(x, y, z);
-        var spheres = new List<GameObject>(points.Count); 
 
+        var points = PointsInChunk(x, y, z);
+
+        bool checkTerrain = avoidTerrain == true && y * chunkSize <= rayStartY; //prüft, ob der Chunk unterhalb des rayStartY (höchter Terrainpunkt) liegt.
+
+        var keep = new List<int>(points.Count); // speichert nur die indices der Punkte, die überm Terrain liegen und noch nicht eingesammelt wurden
         for (int i = 0; i < points.Count; i++)
         {
             var id = new PointId(new Vector3Int(x, y, z), i); //i ist eine eindeutige Nummer dieses Punktes.
@@ -206,14 +223,34 @@ public class jitteredGrid : MonoBehaviour
                 continue; // nicht noch einmal erzeugen. continue: skippe den Rest der Schleife und gehe zum nächsten Punkt
             }
 
-            //Kugel erzeugen und initialisieren
-            var position = points[i].position;
-            GameObject sphere = Instantiate(pointPrefab, position, Quaternion.identity, transform); // transform: als Kind dieses GameObjects, damit die Hierarchie aufgeräumt bleibt
+            if (checkTerrain == true) // chunk liegt unter dem höchsten Terrainpunkt
+            {
+                //prüfen, ob der Punkt über dem Terrain liegt. wenn nicht, skippe den Punkt
+                Vector3 p = points[i].position;
+                if (!Physics.Raycast(new Vector3(p.x, rayStartY, p.z), Vector3.down, out RaycastHit hit, Mathf.Infinity, terrainMask))
+                {
+                    return false; // Collider noch nicht da (lod nicht 0) -> später nochmal versuchen.
+                }
+                if (p.y < hit.point.y + minHeightAboveTerrain) // position des Punktes liegt unterhalb des Terrains + Sicherheitsabstand. hit.point.y: y-Koordinate des Punktes, an dem der Raycast das Terrain getroffen hat
+                {
+                    continue; // skippe Punkt Erzeugung
+                }
+            }
+            keep.Add(i);
+        }
+
+        //Kugeln erzeugen
+        var spheres = new List<GameObject>(keep.Count);
+        foreach (int i in keep)
+        {
+            var id = new PointId(new Vector3Int(x, y, z), i);
+            GameObject sphere = Instantiate(pointPrefab, points[i].position, Quaternion.identity, transform); // transform: als Kind dieses GameObjects, damit die Hierarchie aufgeräumt bleibt
             sphere.GetComponent<SphereLogic>().Init(library.pointSpheres[points[i].typeIndex], id, this); // Kugel bekommt die Daten aus der Bibliothek, die eindeutige Nummer und eine Referenz auf den Spawner (damit die Kugel sich selbst als eingesammelt markieren kann)
             spheres.Add(sphere);
         }
 
         loadedChunks.Add(new Vector3Int(x, y, z), spheres);
+        return true;
     }
 
 
@@ -285,7 +322,7 @@ public struct ChunkPoint
     public int typeIndex;
 }
 
-
+// eindeutige Nummer eines Punktes: Chunk-Koordinaten und Index im Chunk
 public struct PointId : System.IEquatable<PointId>
 {
     public Vector3Int chunk;
