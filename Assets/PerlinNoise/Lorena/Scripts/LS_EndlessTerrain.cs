@@ -9,7 +9,6 @@ using System.Collections.Generic;
 public class LS_EndlessTerrain : MonoBehaviour
 {
 
-    const float scale = 2f;
 
     const float viewerMoveThresholdForChunkUpdate = 25f;
     const float sqrWiewerMoveThresholdForChunkUpdate = viewerMoveThresholdForChunkUpdate * viewerMoveThresholdForChunkUpdate;
@@ -39,7 +38,7 @@ public class LS_EndlessTerrain : MonoBehaviour
 
         maxViewDst = detailLevels[detailLevels.Length - 1].visibleDstThreshold;
 
-        chunkSize = LS_MapGenerator.mapChunkSize - 1;
+        chunkSize = mapGenerator.mapChunkSize - 1;
         chunkVisibleInViewDst = Mathf.RoundToInt(maxViewDst / chunkSize);
 
         UpdateVisibleChunks();
@@ -47,7 +46,7 @@ public class LS_EndlessTerrain : MonoBehaviour
 
     private void Update()
     {
-        viewerPosition = new Vector2(viewer.position.x, viewer.position.z) / scale;
+        viewerPosition = new Vector2(viewer.position.x, viewer.position.z) / mapGenerator.terrainData.uniformScale;
 
         if ((viewerPositionOld - viewerPosition).sqrMagnitude > sqrWiewerMoveThresholdForChunkUpdate)
         {
@@ -122,9 +121,9 @@ public class LS_EndlessTerrain : MonoBehaviour
             meshRenderer.material = material;
 
 
-            meshObject.transform.position = positionV3 * scale;
+            meshObject.transform.position = positionV3 * mapGenerator.terrainData.uniformScale;
             meshObject.transform.parent = parent;
-            meshObject.transform.localScale = Vector3.one * scale;
+            meshObject.transform.localScale = Vector3.one * mapGenerator.terrainData.uniformScale;
 
             SetVisible(false);
 
@@ -146,9 +145,6 @@ public class LS_EndlessTerrain : MonoBehaviour
             this.mapData = mapData;
             this.mapDataReceived = true;
 
-            Texture2D texture = LS_TextureGenerator.TextureFromColorMap(mapData.colorMap, LS_MapGenerator.mapChunkSize, LS_MapGenerator.mapChunkSize);
-            meshRenderer.material.mainTexture = texture;
-
             UpdateTerrainChunk();
 
         }
@@ -159,6 +155,7 @@ public class LS_EndlessTerrain : MonoBehaviour
             {
                 //find point on perimiter that is closet to viewerposition and find the distance between that and if distance less than max view distance then make mesh object enabled
                 float viewerDstFromNearestEdge = Mathf.Sqrt(bounds.SqrDistance(viewerPosition));
+                Debug.Log($"Chunk {position} | Viewer {viewerPosition} | Distance {viewerDstFromNearestEdge}");
                 bool visible = viewerDstFromNearestEdge <= maxViewDst;
 
                 if (visible)
@@ -177,6 +174,8 @@ public class LS_EndlessTerrain : MonoBehaviour
                     }
                     if (lodIndex != previousLODIndex)
                     {
+                        Debug.Log($"Chunk {position}: LOD {previousLODIndex} -> {lodIndex}");
+
                         LODMesh lodMesh = lodMeshes[lodIndex];
                         if (lodMesh.hasMesh)
                         {
@@ -229,6 +228,7 @@ public class LS_EndlessTerrain : MonoBehaviour
 
         void OnMeshDataReceived(MeshData meshData)
         {
+
             mesh = meshData.CreateMesh();
             hasMesh = true;
 
@@ -236,6 +236,7 @@ public class LS_EndlessTerrain : MonoBehaviour
         }
         public void RequestMesh(MapData mapData)
         {
+
             hasRequestedMesh = true;
             mapGenerator.RequestMeshData(mapData, lod, OnMeshDataReceived);
         }
