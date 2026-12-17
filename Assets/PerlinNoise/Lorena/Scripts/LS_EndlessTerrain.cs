@@ -155,7 +155,6 @@ public class LS_EndlessTerrain : MonoBehaviour
             {
                 //find point on perimiter that is closet to viewerposition and find the distance between that and if distance less than max view distance then make mesh object enabled
                 float viewerDstFromNearestEdge = Mathf.Sqrt(bounds.SqrDistance(viewerPosition));
-                Debug.Log($"Chunk {position} | Viewer {viewerPosition} | Distance {viewerDstFromNearestEdge}");
                 bool visible = viewerDstFromNearestEdge <= maxViewDst;
 
                 if (visible)

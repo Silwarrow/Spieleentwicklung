@@ -14,47 +14,74 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LS_TerrainData
   autoUpdate: 1
   uniformScale: 2
-  useFlatShading: 0
+  useFlatShading: 1
   useFalloff: 0
-  meshHeightMultiplier: 32.68
+  meshHeightMultiplier: 30.91
   meshHeightCurve:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
       time: 0
       value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
+      inSlope: 0.37107402
+      outSlope: 0.37107402
+      tangentMode: 34
       weightedMode: 0
       inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.20993364
-      value: 0.021184368
-      inSlope: 0.25328612
-      outSlope: 0.25328612
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.36082795
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: 0.8722314
-      value: 0.8638946
-      inSlope: 2.2088358
-      outSlope: 2.2088358
+      time: 0.20563215
+      value: 0.07630475
+      inSlope: 0.47869086
+      outSlope: 0.47869086
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.42958164
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.33420828
+      value: 0.1890668
+      inSlope: 2.358868
+      outSlope: 2.358868
       tangentMode: 0
       weightedMode: 0
       inWeight: 0.33333334
-      outWeight: 0.3271831
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.41872397
+      value: 0.3808087
+      inSlope: 1.5199367
+      outSlope: 1.5199367
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.6866372
+      value: 0.5874126
+      inSlope: 0.7217352
+      outSlope: 0.7217352
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.31577167
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.89469445
+      value: 0.933782
+      inSlope: 1.1467986
+      outSlope: 1.1467986
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
     - serializedVersion: 3
       time: 1
       value: 1
-      inSlope: 2
-      outSlope: 2
-      tangentMode: 0
+      inSlope: 0.6288179
+      outSlope: 0.6288179
+      tangentMode: 34
       weightedMode: 0
-      inWeight: 0
+      inWeight: 0.33333334
       outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2
