@@ -583,7 +583,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 819711277}
-  - component: {fileID: 819711276}
+  - component: {fileID: 819711278}
   m_Layer: 0
   m_Name: jittered grid
   m_TagString: Untagged
@@ -591,28 +591,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &819711276
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 819711275}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2fa1128423ef3524c921569f8e181591, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ChunkPoints2D
-  useJitteredGrid: 1
-  library: {fileID: 11400000, guid: fb6913f6710b5b8449ea375e800b04df, type: 2}
-  pointPrefab: {fileID: 1773358003}
-  density: 0.07
-  pointsPerChunk: 1
-  worldSeed: 0
-  target: {fileID: 440198019}
-  chunkSize: 10
-  viewDistanceInChunks: 2
-  showChunkGrid: 1
 --- !u!4 &819711277
 Transform:
   m_ObjectHideFlags: 0
@@ -628,6 +606,32 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &819711278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 819711275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2a74f55aedcd6c4a9204520a8455d86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::jitteredGrid
+  library: {fileID: 0}
+  pointPrefab: {fileID: 0}
+  pointsPerChunk: 1
+  worldSeed: 0
+  target: {fileID: 0}
+  chunkSize: 10
+  viewDistanceInChunks: 3
+  showChunkGrid: 1
+  avoidTerrain: 1
+  terrainMask:
+    serializedVersion: 2
+    m_Bits: 0
+  rayStartY: 1000
+  minHeightAboveTerrain: 2
 --- !u!1 &1314702426
 GameObject:
   m_ObjectHideFlags: 0
@@ -755,11 +759,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!1 &1773358003 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3792722635891085455, guid: 7697ae9a3bc04f449b123af8aa7e46a2, type: 3}
-  m_PrefabInstance: {fileID: 125315296}
-  m_PrefabAsset: {fileID: 0}
 --- !u!43 &2001673723
 Mesh:
   m_ObjectHideFlags: 0

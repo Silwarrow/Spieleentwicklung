@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2529197652162877193
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8395221514235635234}
+  - component: {fileID: 3013772657609640879}
+  m_Layer: 0
+  m_Name: jittered grid
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8395221514235635234
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2529197652162877193}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3013772657609640879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2529197652162877193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2a74f55aedcd6c4a9204520a8455d86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::jitteredGrid
+  library: {fileID: 11400000, guid: fb6913f6710b5b8449ea375e800b04df, type: 2}
+  pointPrefab: {fileID: 0}
+  pointsPerChunk: 1
+  worldSeed: 0
+  target: {fileID: 0}
+  chunkSize: 125
+  viewDistanceInChunks: 5
+  showChunkGrid: 1
+  avoidTerrain: 1
+  terrainMask:
+    serializedVersion: 2
+    m_Bits: 8
+  rayStartY: 1000
+  minHeightAboveTerrain: 2
