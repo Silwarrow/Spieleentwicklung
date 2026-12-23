@@ -24,8 +24,14 @@ Shader "Custom/Terrain"
             #pragma vertex vert
             #pragma fragment frag
 
+            // Enable shadow support
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
+
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -81,26 +87,41 @@ Shader "Custom/Terrain"
 
             half4 frag(Varyings IN) : SV_Target   //gets called for every pixel that is visible, surf()
             {
-                 // Start with black instead of white
-                half4 c = half4(0, 0, 0, 1);
+                 half4 c = half4(0, 0, 0, 1);
 
+                float heightPercent = inverseLerp(
+                    minHeight, maxHeight, IN.positionWS.y);
 
-                float heightPercent = inverseLerp(minHeight, maxHeight, IN.positionWS.y);
-                for (int i = 0; i < baseColorCount; i++){
-                    float drawStrength = inverseLerp(-baseBlends[i]/2 - epsilon, baseBlends[i]/2, heightPercent - baseStartHeights[i]); //gives us 0 when below start height and 1 when above uhh just cool math to blend shii, man i aint einstein
-                    c.rgb = c.rgb * (1-drawStrength) + baseColors[i] * drawStrength;
+                for (int i = 0; i < baseColorCount; i++)
+                {
+                    float drawStrength = inverseLerp(
+                        -baseBlends[i]/2 - epsilon,
+                        baseBlends[i]/2,
+                        heightPercent - baseStartHeights[i]);
 
-                  }
+                    c.rgb = c.rgb * (1-drawStrength)
+                          + baseColors[i] * drawStrength;
+                }
 
-                //c.rgb = heightPercent;
+                // NEW: Apply decal to terrain color
+                #if defined(_DBUFFER)
+                    ApplyDecalToBaseColor(IN.positionCS, c.rgb);
+                #endif
 
+                // Calculate shadow coordinates
+                float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
 
-                //
-                Light mainLight = GetMainLight();
+                // Retrieve light and shadow information
+                Light mainLight = GetMainLight(shadowCoord);
 
+                // Calculate lighting
                 float3 normal = normalize(IN.normalWS);
                 float lighting = saturate(dot(normal, mainLight.direction));
 
+                // Apply shadow attenuation
+                lighting *= mainLight.shadowAttenuation;
+
+                // Combine direct and ambient lighting
                 c.rgb *= lighting * mainLight.color + SampleSH(normal);
 
                 return c;
@@ -108,5 +129,9 @@ Shader "Custom/Terrain"
             
             ENDHLSL
         }
+        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+        UsePass "Universal Render Pipeline/Lit/DepthOnly"
+        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+        UsePass "Universal Render Pipeline/Lit/DepthNormals"
     }
 }
