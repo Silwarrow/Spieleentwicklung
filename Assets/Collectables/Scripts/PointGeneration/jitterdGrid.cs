@@ -73,14 +73,38 @@ public class jitteredGrid : MonoBehaviour
                 SampleUniform(rng, minY, maxY),
                 SampleUniform(rng, minZ, maxZ)
             );
-            point.typeIndex = rng.Next(0, library.pointSpheres.Length); //wählt einen zufälligen Typ aus der Bibliothek. bestimmt die Farbe und Punktzahl
+            //point.typeIndex = rng.Next(0, library.pointSpheres.Length); //ALT, OHNE GEWICHTUNG  --  wählt einen zufälligen Typ aus der Bibliothek. bestimmt die Farbe und Punktzahl
+            point.typeIndex = assignRandomSphere(rng); //in dieser methode berechnen wir mit "gewicht" also prozent wie häufig eine farbe ist anstatt komplett random
+
             points.Add(point);
         }
         
         return points;
     }
 
+    private int assignRandomSphere(System.Random rng)
+    {
+        int totalWeight = 0;
 
+        for (int i = 0; i < library.pointSpheres.Length; i++) {
+            totalWeight += library.pointSpheres[i].weight;
+        }
+
+        int randomWeightNumber = rng.Next(0,totalWeight); 
+        int currentWeight = 0;
+
+        for (int i = 0; i < library.pointSpheres.Length; i++)
+        {
+            currentWeight += library.pointSpheres[i].weight;
+
+            if (randomWeightNumber < currentWeight)
+            {
+                return i;
+            }
+        }
+        return 0; //fallback falls es was nicht findet
+
+    }
 
     static float SampleUniform(System.Random rng, float min, float max)
     {

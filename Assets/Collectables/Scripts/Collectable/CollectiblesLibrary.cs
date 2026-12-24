@@ -20,6 +20,8 @@ public struct SphereData
 {
     public int points;
     public Color color;
+    [Range(0, 20)]
+    public int weight;
 }
 
 //idee von mir wenn ich zeit hab: unterschiedliche sfx wenn man die einsammelt
