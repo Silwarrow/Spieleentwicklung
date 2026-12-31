@@ -12,7 +12,9 @@ using UnityEngine;
 public class CollectiblesLibrary : ScriptableObject
 {
     public SphereData[] pointSpheres;  //wir wollen ein array haben mit einem objekt (oder struct wie es in c# hei�t. Und f�r unsere Sph�ren brauchen wir punkte und farbe :)-
-    //sp�ter kann hier ein array f�r die energyballs hin
+                                       //sp�ter kann hier ein array f�r die energyballs hin
+
+    public EnergyData[] energyData;
 }
 
 [System.Serializable]
@@ -22,6 +24,14 @@ public struct SphereData
     public Color color;
     [Range(0, 20)]
     public int weight;
+}
+
+[System.Serializable]
+public struct EnergyData
+{
+    public int energyGiven;
+    public Color color;
+    public bool setToFull;
 }
 
 //idee von mir wenn ich zeit hab: unterschiedliche sfx wenn man die einsammelt
