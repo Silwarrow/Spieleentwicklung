@@ -211,7 +211,7 @@ MonoBehaviour:
     useForCollider: 0
   viewer: {fileID: 591523837}
   mapMaterial: {fileID: 2100000, guid: 34bc54363e23f414dbd6568c6ecb467a, type: 2}
---- !u!43 &347177221
+--- !u!43 &297396509
 Mesh:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -519,23 +519,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightController
   model: {fileID: 2004398610}
-  speed: 10
-  minSpeed: 25
-  maxSpeed: 50
-  speedDecreaseRate: 5
-  gravity: -3
+  wIsDownwards: 0
+  currentForwardSpeed: 35
+  speedIncreaseWhileIdle: 8
+  speedDecreaseOnMove: 30
+  racingSpeed: 80
+  controlledSpeed: 35
+  gravity: 4
   uplift: 0
   minUplift: 0
-  maxUplift: 30
-  upliftDecreaseRate: 2
+  maxUplift: 0
+  upliftDecreaseRate: 6
   startHeight: 15
-  heightChangeRate: 40
-  wSForwardsBackwardsImpact: 0.25
-  maxPitch: 20
+  maxHeight: 400
+  heightChangeRate: 1
+  wSHeightImpact: 60
+  maxPitch: 45
   maxTilt: 45
-  xAcceleration: 20
+  xAcceleration: 400
   turnRate: 70
   rotationSharpness: 35
+  drag: 50
+  minDrag: 50
+  maxDrag: 100
+  dragDecreaseRate: 10
 --- !u!136 &591523841
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1857,7 +1864,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1893332366}
-  m_Mesh: {fileID: 347177221}
+  m_Mesh: {fileID: 297396509}
 --- !u!4 &1893332369
 Transform:
   m_ObjectHideFlags: 0
