@@ -211,11 +211,7 @@ MonoBehaviour:
     useForCollider: 0
   viewer: {fileID: 591523837}
   mapMaterial: {fileID: 2100000, guid: 34bc54363e23f414dbd6568c6ecb467a, type: 2}
-<<<<<<< HEAD
 --- !u!43 &234109704
-=======
---- !u!43 &297396509
->>>>>>> 919e59da3c990a74c83d74606a8e4e503dcbed25
 Mesh:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1864,11 +1860,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1893332366}
-<<<<<<< HEAD
   m_Mesh: {fileID: 234109704}
-=======
-  m_Mesh: {fileID: 297396509}
->>>>>>> 919e59da3c990a74c83d74606a8e4e503dcbed25
 --- !u!4 &1893332369
 Transform:
   m_ObjectHideFlags: 0

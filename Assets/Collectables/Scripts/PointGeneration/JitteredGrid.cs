@@ -184,7 +184,7 @@ public class JitteredGrid : MonoBehaviour
 
     }
 
-    // Lost eine Sphere-Art aus. Je höher ihr weight in der Library, desto häufiger kommt sie vor
+    // Claude version von assignRandomSphere, die wir aber nicht mehr brauchen
     /* SphereData PickSphereData(System.Random rng)
     {
         int totalWeight = 0;
