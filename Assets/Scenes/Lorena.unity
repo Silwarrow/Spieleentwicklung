@@ -211,7 +211,7 @@ MonoBehaviour:
     useForCollider: 0
   viewer: {fileID: 591523837}
   mapMaterial: {fileID: 2100000, guid: 34bc54363e23f414dbd6568c6ecb467a, type: 2}
---- !u!43 &347177221
+--- !u!43 &234109704
 Mesh:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -798,6 +798,60 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &855073016
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 855073018}
+  - component: {fileID: 855073017}
+  m_Layer: 0
+  m_Name: JitteredGrid
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &855073017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 855073016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58e5611cdd4ca9443b61af51e3cc6480, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JitteredGridSpawner
+  spherePrefab: {fileID: 3323378556607397602, guid: 32835ad07264f8e40ae39cfbaceef68b, type: 3}
+  library: {fileID: 11400000, guid: fb6913f6710b5b8449ea375e800b04df, type: 2}
+  chunkSize: 231.2
+  worldSeed: 11
+  maxHeight: 203.7
+  mapGenerator: {fileID: 109008296}
+  minGroundDistance: 15
+  target: {fileID: 591523837}
+  viewDistance: 800.1
+  showGrid: 1
+--- !u!4 &855073018
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 855073016}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 94.81759, y: -0, z: -125.87254}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &976128403
 GameObject:
   m_ObjectHideFlags: 0
@@ -1235,64 +1289,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 20, y: 0, z: 0}
---- !u!1 &1351147421
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1351147423}
-  - component: {fileID: 1351147422}
-  m_Layer: 0
-  m_Name: jittered grid
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1351147422
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1351147421}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c2a74f55aedcd6c4a9204520a8455d86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::jitteredGrid
-  library: {fileID: 11400000, guid: fb6913f6710b5b8449ea375e800b04df, type: 2}
-  pointPrefab: {fileID: 4002034925887167074, guid: 32835ad07264f8e40ae39cfbaceef68b, type: 3}
-  pointsPerChunk: 1
-  worldSeed: 0
-  target: {fileID: 591523837}
-  chunkSize: 125
-  viewDistanceInChunks: 5
-  showChunkGrid: 1
-  avoidTerrain: 1
-  terrainMask:
-    serializedVersion: 2
-    m_Bits: 8
-  rayStartY: 1000
-  minHeightAboveTerrain: 2
---- !u!4 &1351147423
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1351147421}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1385428186
 GameObject:
   m_ObjectHideFlags: 0
@@ -1857,7 +1853,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1893332366}
-  m_Mesh: {fileID: 347177221}
+  m_Mesh: {fileID: 234109704}
 --- !u!4 &1893332369
 Transform:
   m_ObjectHideFlags: 0
@@ -1989,8 +1985,8 @@ SceneRoots:
   - {fileID: 591523837}
   - {fileID: 1831874476}
   - {fileID: 976128407}
-  - {fileID: 1351147423}
   - {fileID: 1457857139}
   - {fileID: 1729338518}
   - {fileID: 827112865}
   - {fileID: 994196835}
+  - {fileID: 855073018}

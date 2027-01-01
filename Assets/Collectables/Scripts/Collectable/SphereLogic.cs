@@ -9,8 +9,7 @@ public class SphereLogic : MonoBehaviour
 
     private SphereData sphereData;
 
-    private PointId pId;
-    private jitteredGrid owner;
+    private System.Action onCollected; // wird beim Einsammeln aufgerufen, damit sich das Grid die Kugel merken kann
 
 
     void Awake()
@@ -19,12 +18,11 @@ public class SphereLogic : MonoBehaviour
         hasBeenTouched = false;
     }
 
-    // Initialisiert die Kugel mit den Daten aus der Bibliothek, der eindeutigen Nummer und einer Referenz auf den Spawner
-    public void Init(SphereData data, PointId pointId, jitteredGrid spawner)
+    // Initialisiert die Kugel mit den Daten aus der Bibliothek und einer Aktion, die beim Einsammeln ausgeführt wird
+    public void Init(SphereData data, System.Action onCollected)
     {
         sphereData = data;
-        pId = pointId;
-        owner = spawner;
+        this.onCollected = onCollected;
         render.material.color = sphereData.color;
     }
 
@@ -45,7 +43,7 @@ public class SphereLogic : MonoBehaviour
         ObjectsCollectedCounter.addSpheresTouched(1);
         ObjectsCollectedCounter.addPointsCollected(sphereData.points);
 
-        owner.MarkCollected(pId); // merken, damit die Kugel nach dem Neuladen des Chunks nicht wieder auftaucht
+        onCollected?.Invoke(); // merken, damit die Kugel nach dem Neuladen des Chunks nicht wieder auftaucht
         Destroy(gameObject);
 
         // }

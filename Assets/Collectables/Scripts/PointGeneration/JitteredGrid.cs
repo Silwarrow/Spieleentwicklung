@@ -1,0 +1,312 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Jittered Grid: Die Welt wird in gleich große Chunks aufgeteilt und in jedem Chunk liegt genau ein zufälliger Punkt.
+/// Nach https://www.boristhebrave.com/2024/10/30/infinite-uniform-point-distributions/
+///
+/// Stand Schritt 5: 3D, Chunks sind Würfel und werden um den Spieler geladen und entladen.
+/// Im Play-Modus entsteht an jedem Punkt eine Sphere, der mit Abstand über dem Terrain und unterhalb von maxHeight liegt.
+/// </summary>
+public class JitteredGrid : MonoBehaviour
+{
+    [Header("Sphere")]
+    public SphereLogic spherePrefab;     // Prefab mit SphereLogic, z. B. [NEW]PointSphere
+    public CollectiblesLibrary library;  // Farben, Punktwerte und Gewichtung
+
+    [Header("Grid")]
+    [Min(1f)] public float chunkSize = 125f; // Kantenlänge eines Chunks. kleiner = mehr Punkte
+    public int worldSeed = 0;                // anderer Seed = andere Verteilung
+    public float maxHeight = 250f;           // oberhalb dieser Höhe gibt es keine Spheres
+
+    [Header("Terrain")]
+    public LS_MapGenerator mapGenerator;             // liefert die Terrain- und Noise-Einstellungen
+    [Min(0f)] public float minGroundDistance = 15f;  // so weit liegt eine Sphere mindestens über dem Boden
+
+    [Header("Laden")]
+    public Transform target;                    // Spieler. wenn leer, zählt die Position dieses GameObjects
+    [Min(0f)] public float viewDistance = 800f; // so weit wird in jede Richtung mindestens geladen, auch nach oben und unten
+
+    [Header("Vorschau")]
+    public bool showGrid = true;
+
+    // alle geladenen Chunks mit ihrer Sphere (null, wenn der Chunk keine Sphere hat)
+    readonly Dictionary<Vector3Int, SphereLogic> loadedChunks = new Dictionary<Vector3Int, SphereLogic>();
+    readonly HashSet<Vector3Int> collectedChunks = new HashSet<Vector3Int>(); // Chunks, deren Sphere eingesammelt wurde
+    readonly List<Vector3Int> chunksToUnload = new List<Vector3Int>();
+
+    Vector3Int lastCenterChunk;
+    bool hasLoadedOnce;
+
+    // Sichtweite in Chunks, aufgerundet
+    int ViewRadius => Mathf.CeilToInt(viewDistance / chunkSize);
+
+
+// ---------------------------------Chunks laden / entladen------------------------------------------------------ //
+
+    void Start()
+    {
+        if (spherePrefab == null || library == null || library.pointSpheres == null || library.pointSpheres.Length == 0)
+        {
+            Debug.LogError("JitteredGrid: Sphere Prefab oder Library fehlt oder die Library ist leer.", this);
+            enabled = false; // ohne diese Angaben kann nichts erzeugt werden
+        }
+
+        if (mapGenerator == null)
+        {
+            Debug.LogError("JitteredGrid: Map Generator fehlt, ohne ihn ist die Bodenhöhe unbekannt.", this);
+            enabled = false;
+        }
+    }
+
+    void Update()
+    {
+        Vector3Int centerChunk = GetCenterChunk();
+        if (hasLoadedOnce && centerChunk == lastCenterChunk)
+        {
+            return; // Spieler ist noch im selben Chunk: nichts zu tun
+        }
+
+        hasLoadedOnce = true;
+        lastCenterChunk = centerChunk;
+
+        UnloadFarChunks(centerChunk);
+        LoadNearChunks(centerChunk);
+    }
+
+    // Lädt alle Chunks im Würfel um den Spieler, die noch nicht geladen sind
+    void LoadNearChunks(Vector3Int centerChunk)
+    {
+        int radius = ViewRadius;
+        for (int x = -radius; x <= radius; x++)
+        {
+            for (int y = -radius; y <= radius; y++)
+            {
+                for (int z = -radius; z <= radius; z++)
+                {
+                    Vector3Int chunk = centerChunk + new Vector3Int(x, y, z);
+                    if (!loadedChunks.ContainsKey(chunk))
+                    {
+                        loadedChunks.Add(chunk, SpawnSphere(chunk));
+                    }
+                }
+            }
+        }
+    }
+
+    // Entfernt alle Chunks, die außerhalb des Würfels liegen
+    void UnloadFarChunks(Vector3Int centerChunk)
+    {
+        int radius = ViewRadius;
+
+        // erst sammeln, dann entfernen: ein Dictionary darf man nicht verändern, während man es durchläuft
+        chunksToUnload.Clear();
+        foreach (Vector3Int chunk in loadedChunks.Keys)
+        {
+            if (Mathf.Abs(chunk.x - centerChunk.x) > radius ||
+                Mathf.Abs(chunk.y - centerChunk.y) > radius ||
+                Mathf.Abs(chunk.z - centerChunk.z) > radius)
+            {
+                chunksToUnload.Add(chunk);
+            }
+        }
+
+        foreach (Vector3Int chunk in chunksToUnload)
+        {
+            SphereLogic sphere = loadedChunks[chunk];
+            if (sphere != null) // null = keine Sphere oder schon eingesammelt
+            {
+                Destroy(sphere.gameObject);
+            }
+            loadedChunks.Remove(chunk);
+        }
+    }
+
+    // In welchem Chunk ist der Spieler?
+    Vector3Int GetCenterChunk()
+    {
+        Vector3 center = target != null ? target.position : transform.position;
+        return new Vector3Int(
+            Mathf.FloorToInt(center.x / chunkSize), // FloorToInt statt (int), damit negative Koordinaten stimmen
+            Mathf.FloorToInt(center.y / chunkSize),
+            Mathf.FloorToInt(center.z / chunkSize));
+    }
+
+
+// ---------------------------------Spheres erzeugen------------------------------------------------------ //
+
+    // Erzeugt die Sphere eines Chunks. Gibt null zurück, wenn sie schon eingesammelt wurde oder zu hoch oder zu tief liegt
+    SphereLogic SpawnSphere(Vector3Int chunk)
+    {
+        if (collectedChunks.Contains(chunk))
+        {
+            return null;
+        }
+
+        System.Random rng = CreateRandom(chunk);
+        Vector3 position = RandomPoint(rng, chunk);
+        if (!IsValidHeight(position))
+        {
+            return null;
+        }
+
+        SphereData data = PickSphereData(rng);
+        SphereLogic sphere = Instantiate(spherePrefab, position, Quaternion.identity, transform);
+        sphere.Init(data, () => collectedChunks.Add(chunk)); // beim Einsammeln merkt sich das Grid den Chunk
+        return sphere;
+    }
+
+    // Lost eine Sphere-Art aus. Je höher ihr weight in der Library, desto häufiger kommt sie vor
+    SphereData PickSphereData(System.Random rng)
+    {
+        int totalWeight = 0;
+        foreach (SphereData data in library.pointSpheres)
+        {
+            totalWeight += data.weight;
+        }
+
+        int roll = rng.Next(totalWeight);
+        foreach (SphereData data in library.pointSpheres)
+        {
+            if (roll < data.weight)
+            {
+                return data;
+            }
+            roll -= data.weight;
+        }
+
+        return library.pointSpheres[0]; // nur wenn alle weights 0 sind
+    }
+
+
+// ---------------------------------Punkte berechnen------------------------------------------------------ //
+
+    // Gibt den Punkt eines Chunks zurück. Gleicher Chunk + gleicher Seed = immer derselbe Punkt,
+    // deshalb liegt er nach dem Entladen und Neuladen wieder an derselben Stelle.
+    public Vector3 GetPointInChunk(Vector3Int chunk)
+    {
+        System.Random rng = CreateRandom(chunk); // erzeugt den Zufallsgenerator für den Chunk
+        Vector3 point = RandomPoint(rng, chunk); // erzeugt den Punkt im Chunk
+        return point;
+    }
+
+    // Zufallsgenerator eines Chunks. liefert für denselben Chunk immer dieselbe Zahlenfolge
+    System.Random CreateRandom(Vector3Int chunk)
+    {
+        int seed = ChunkSeed(chunk);
+        return new System.Random(seed);
+    }
+
+    Vector3 RandomPoint(System.Random rng, Vector3Int chunk)
+    {
+        // NextDouble() liegt zwischen 0 und 1, also irgendwo zwischen linkem und rechtem Chunkrand
+        float x = (chunk.x + (float)rng.NextDouble()) * chunkSize;
+        float y = (chunk.y + (float)rng.NextDouble()) * chunkSize;
+        float z = (chunk.z + (float)rng.NextDouble()) * chunkSize;
+        return new Vector3(x, y, z);
+    }
+
+    // Macht aus Chunk-Koordinaten und worldSeed einen eigenen Seed pro Chunk
+    int ChunkSeed(Vector3Int chunk)
+    {
+        unchecked // Überlauf ist hier gewollt
+        {
+            uint h = Mix((uint)worldSeed + 0x9E3779B9u);
+            h = Mix(h ^ (uint)chunk.x);
+            h = Mix(h ^ (uint)chunk.y);
+            h = Mix(h ^ (uint)chunk.z);
+            return (int)h;
+        }
+    }
+
+    // Verwürfelt die Bits, damit benachbarte Chunks völlig verschiedene Seeds bekommen
+    static uint Mix(uint h)
+    {
+        unchecked
+        {
+            h ^= h >> 16;
+            h *= 0x85EBCA6Bu;
+            h ^= h >> 13;
+            h *= 0xC2B2AE35u;
+            h ^= h >> 16;
+            return h;
+        }
+    }
+
+
+// ---------------------------------Terrain------------------------------------------------------ //
+
+    // Liegt der Punkt weit genug über dem Boden und nicht über maxHeight?
+    bool IsValidHeight(Vector3 position)
+    {
+        return position.y <= maxHeight && position.y >= GetGroundHeight(position) + minGroundDistance;
+    }
+
+    // Berechnet die Bodenhöhe mit derselben Noise-Funktion, aus der auch das Terrain entsteht.
+    // Gilt für Normalize Mode "Global" und ohne Falloff
+    float GetGroundHeight(Vector3 position)
+    {
+        LS_TerrainData terrain = mapGenerator.terrainData;
+        LS_NoiseData noise = mapGenerator.noiseData;
+
+        // Das Terrain wird um uniformScale vergrößert dargestellt, also Position zurückrechnen
+        Vector2 mapPosition = new Vector2(position.x, position.z) / terrain.uniformScale;
+
+        // Karte der Größe 1 x 1, weil wir nur die Höhe an dieser einen Stelle brauchen
+        float[,] noiseMap = LS_Noise.GenerateNoiseMap(1, 1, noise.seed, noise.noiseScale, noise.octaves,
+            noise.persistance, noise.lacunarity, mapPosition + noise.offset, noise.normalizeMode);
+
+        // Noise-Wert in eine Höhe in der Spielwelt umrechnen, genau wie beim Terrain
+        return terrain.meshHeightCurve.Evaluate(noiseMap[0, 0]) * terrain.meshHeightMultiplier * terrain.uniformScale;
+    }
+
+
+// ---------------------------------Zeichnen------------------------------------------------------ //
+
+    // Zeichnet die Chunks auf Höhe des Spielers. Außerhalb des Play-Modus zusätzlich alle gültigen Punkte als Vorschau
+    void OnDrawGizmos()
+    {
+        if (!showGrid)
+        {
+            return;
+        }
+
+        Vector3Int centerChunk = GetCenterChunk();
+        int radius = ViewRadius;
+        for (int x = -radius; x <= radius; x++)
+        {
+            for (int y = -radius; y <= radius; y++)
+            {
+                for (int z = -radius; z <= radius; z++)
+                {
+                    Vector3Int chunk = centerChunk + new Vector3Int(x, y, z);
+                    if (y == 0) // nur eine Ebene, sonst sieht man vor lauter Linien nichts
+                    {
+                        DrawChunkBorder(chunk);
+                    }
+                    if (!Application.isPlaying && mapGenerator != null)
+                    {
+                        Vector3 point = GetPointInChunk(chunk);
+                        DrawPoint(point);
+                    }
+                }
+            }
+        }
+    }
+
+    void DrawChunkBorder(Vector3Int chunk)
+    {
+        Gizmos.color = new Color(1f, 1f, 1f, 0.3f);
+        Vector3 chunkCenter = ((Vector3)chunk + Vector3.one * 0.5f) * chunkSize;
+        Gizmos.DrawWireCube(chunkCenter, Vector3.one * chunkSize);
+    }
+
+    void DrawPoint(Vector3 point)
+    {
+        if (IsValidHeight(point))
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawSphere(point, chunkSize * 0.05f);
+        }
+    }
+}
