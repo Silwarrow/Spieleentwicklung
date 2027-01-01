@@ -15,9 +15,9 @@ public class JitteredGrid : MonoBehaviour
     public CollectiblesLibrary library;  // Farben, Punktwerte und Gewichtung
 
     [Header("Grid")]
-    [Min(1f)] public float chunkSize = 125f; // Kantenlänge eines Chunks. kleiner = mehr Punkte
+    [Delayed] public float chunkSize = 200f; // Kantenlänge eines Chunks. kleiner = mehr Punkte. Delayed: gilt erst nach Enter
     public int worldSeed = 0;                // anderer Seed = andere Verteilung
-    public float maxHeight = 250f;           // oberhalb dieser Höhe gibt es keine Spheres
+    [Delayed] public float maxHeight = 300f;           // oberhalb dieser Höhe gibt es keine Spheres
 
     [Header("Terrain")]
     public LS_MapGenerator mapGenerator;             // liefert die Terrain- und Noise-Einstellungen
@@ -25,7 +25,7 @@ public class JitteredGrid : MonoBehaviour
 
     [Header("Laden")]
     public Transform target;                    // Spieler. wenn leer, zählt die Position dieses GameObjects
-    [Min(0f)] public float viewDistance = 800f; // so weit wird in jede Richtung mindestens geladen, auch nach oben und unten
+    [Delayed] [Min(0f)] public float viewDistance = 800f; // so weit wird in jede Richtung mindestens geladen, auch nach oben und unten
 
     [Header("Vorschau")]
     public bool showGrid = true;
