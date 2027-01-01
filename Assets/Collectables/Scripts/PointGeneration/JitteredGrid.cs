@@ -150,14 +150,42 @@ public class JitteredGrid : MonoBehaviour
             return null;
         }
 
-        SphereData data = PickSphereData(rng);
+        //point.typeIndex = rng.Next(0, library.pointSpheres.Length); //ALT, OHNE GEWICHTUNG  --  wählt einen zufälligen Typ aus der Bibliothek. bestimmt die Farbe und Punktzahl
+        int index = assignRandomSphere(rng); // in dieser methode berechnen wir mit "gewicht" also prozent, wie häufig eine Farbe ist, anstatt komplett random
+        SphereData data = library.pointSpheres[index];
+        
         SphereLogic sphere = Instantiate(spherePrefab, position, Quaternion.identity, transform);
         sphere.Init(data, () => collectedChunks.Add(chunk)); // beim Einsammeln merkt sich das Grid den Chunk
         return sphere;
     }
 
+    // Wählt eine Sphere-Art aus der Bibliothek aus. Je höher ihr weight, desto häufiger kommt sie vor
+    private int assignRandomSphere(System.Random rng)
+    {
+        int totalWeight = 0;
+
+        for (int i = 0; i < library.pointSpheres.Length; i++) {
+            totalWeight += library.pointSpheres[i].weight;
+        }
+
+        int randomWeightNumber = rng.Next(0,totalWeight); 
+        int currentWeight = 0;
+
+        for (int i = 0; i < library.pointSpheres.Length; i++)
+        {
+            currentWeight += library.pointSpheres[i].weight;
+
+            if (randomWeightNumber < currentWeight)
+            {
+                return i;
+            }
+        }
+        return 0; //fallback falls es was nicht findet
+
+    }
+
     // Lost eine Sphere-Art aus. Je höher ihr weight in der Library, desto häufiger kommt sie vor
-    SphereData PickSphereData(System.Random rng)
+    /* SphereData PickSphereData(System.Random rng)
     {
         int totalWeight = 0;
         foreach (SphereData data in library.pointSpheres)
@@ -176,7 +204,7 @@ public class JitteredGrid : MonoBehaviour
         }
 
         return library.pointSpheres[0]; // nur wenn alle weights 0 sind
-    }
+    } */
 
 
 // ---------------------------------Punkte berechnen------------------------------------------------------ //

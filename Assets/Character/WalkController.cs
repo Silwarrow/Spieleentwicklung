@@ -7,7 +7,7 @@ using Unity.Cinemachine;
 [RequireComponent(typeof(FlightController))]
 public class WalkController : MonoBehaviour
 {
-    enum State { Walking, Launching, Flying }
+    enum State { Walking, GroundLaunching, FlyLaunching, Flying }
     State state = State.Walking;
 
     InputAction moveAction;
@@ -65,7 +65,8 @@ public class WalkController : MonoBehaviour
         switch (state)
         {
             case State.Walking:   Walk();   break;
-            case State.Launching: Launch(); break;
+            case State.GroundLaunching: GroundLaunch(); break;
+            case State.FlyLaunching: FlyLaunch(); break;
         }
     }
 
@@ -99,13 +100,19 @@ public class WalkController : MonoBehaviour
 
     void StartLaunch()
     {
-        state = State.Launching;
+        float flyingHeight = jumpHeight * 2; //the minimum distance from ground considered "flying"
+        //to do: research and apply layer masks to ensure that this only tests for ground distance (and not from collectibles)
+        //currently controller.isGrounded would work too but it wouldn't from a jumping start, hence why we have this variable
+        bool grounded = Physics.Raycast(transform.position, Vector3.down, flyingHeight);
+        if (grounded) { state = State.GroundLaunching; }
+        else { state = State.FlyLaunching; }
+
         launchVelocity = launchSpeed;
         verticalVelocity = 0f;
         SetCameraPriority(true);
     }
 
-    void Launch()
+    void GroundLaunch()
     {
         // keep some horizontal momentum, allow slight steering (Illusion of control)
         Vector2 input = moveAction.ReadValue<Vector2>();
@@ -118,6 +125,14 @@ public class WalkController : MonoBehaviour
         if (launchVelocity <= handoffSpeed)
             StartFlying();
     }
+
+    void FlyLaunch()
+    {
+        //to do if we keep this: smooth out the transition, this is the "good enough" version of a flying launch
+        launchVelocity = 0f;
+        StartFlying();
+    }
+
 
     void StartFlying()
     {
