@@ -3,10 +3,6 @@ using UnityEngine;
 
 /// <summary>
 /// Jittered Grid: Die Welt wird in gleich große Chunks aufgeteilt und in jedem Chunk liegt genau ein zufälliger Punkt.
-/// Nach https://www.boristhebrave.com/2024/10/30/infinite-uniform-point-distributions/
-///
-/// Stand Schritt 5: 3D, Chunks sind Würfel und werden um den Spieler geladen und entladen.
-/// Im Play-Modus entsteht an jedem Punkt eine Sphere, der mit Abstand über dem Terrain und unterhalb von maxHeight liegt.
 /// </summary>
 public class JitteredGrid : MonoBehaviour
 {
@@ -21,7 +17,7 @@ public class JitteredGrid : MonoBehaviour
 
     [Header("Terrain")]
     public LS_MapGenerator mapGenerator;             // liefert die Terrain- und Noise-Einstellungen
-    [Min(0f)] public float minGroundDistance = 15f;  // so weit liegt eine Sphere mindestens über dem Boden
+    [Delayed] [Min(0f)] public float minGroundDistance = 15f;  // so weit liegt eine Sphere mindestens über dem Boden
 
     [Header("Laden")]
     public Transform target;                    // Spieler. wenn leer, zählt die Position dieses GameObjects
@@ -30,16 +26,16 @@ public class JitteredGrid : MonoBehaviour
     [Header("Vorschau")]
     public bool showGrid = true;
 
-    // alle geladenen Chunks mit ihrer Sphere (null, wenn der Chunk keine Sphere hat)
-    readonly Dictionary<Vector3Int, SphereLogic> loadedChunks = new Dictionary<Vector3Int, SphereLogic>();
+
+    readonly Dictionary<Vector3Int, SphereLogic> loadedChunks = new Dictionary<Vector3Int, SphereLogic>(); // beeinhaltet alle Chunks, die aktuell geladen sind.
     readonly HashSet<Vector3Int> collectedChunks = new HashSet<Vector3Int>(); // Chunks, deren Sphere eingesammelt wurde
     readonly List<Vector3Int> chunksToUnload = new List<Vector3Int>();
 
-    Vector3Int lastCenterChunk;
-    bool hasLoadedOnce;
+    Vector3Int lastCenterChunk; // zuletzt geladener Chunk. liegt am anfang bei (0,0,0)
+    bool hasLoadedOnce = false;
 
-    // Sichtweite in Chunks, aufgerundet
-    int ViewRadius => Mathf.CeilToInt(viewDistance / chunkSize);
+    // Enthält die Anzahl der Chunks in jede Richtung
+    int ViewRadius => Mathf.CeilToInt(viewDistance / chunkSize); //bsp: viewDistance = 800, chunkSize = 200 => 800/200 = 4 => Radius = 4 Chunks in jede Richtung
 
 
 // ---------------------------------Chunks laden / entladen------------------------------------------------------ //
@@ -61,60 +57,47 @@ public class JitteredGrid : MonoBehaviour
 
     void Update()
     {
-        Vector3Int centerChunk = GetCenterChunk();
-        if (hasLoadedOnce && centerChunk == lastCenterChunk)
+        Vector3Int currentChunk = GetCurrentChunk(); //centerChunk = der Chunk, in dem sich der Spieler gerade befindet
+        if (hasLoadedOnce == true && currentChunk == lastCenterChunk) 
         {
             return; // Spieler ist noch im selben Chunk: nichts zu tun
         }
 
+        // ab hier: Spieler hat chunk gewechselt
+
         hasLoadedOnce = true;
-        lastCenterChunk = centerChunk;
+        lastCenterChunk = currentChunk; 
 
-        UnloadFarChunks(centerChunk);
-        LoadNearChunks(centerChunk);
+        UnloadOldChunks(currentChunk); 
+        LoadNewChunks(currentChunk);
     }
 
-    // Lädt alle Chunks im Würfel um den Spieler, die noch nicht geladen sind
-    void LoadNearChunks(Vector3Int centerChunk)
-    {
-        int radius = ViewRadius;
-        for (int x = -radius; x <= radius; x++)
-        {
-            for (int y = -radius; y <= radius; y++)
-            {
-                for (int z = -radius; z <= radius; z++)
-                {
-                    Vector3Int chunk = centerChunk + new Vector3Int(x, y, z);
-                    if (!loadedChunks.ContainsKey(chunk))
-                    {
-                        loadedChunks.Add(chunk, SpawnSphere(chunk));
-                    }
-                }
-            }
-        }
-    }
 
-    // Entfernt alle Chunks, die außerhalb des Würfels liegen
-    void UnloadFarChunks(Vector3Int centerChunk)
+    // Entfernt alle Chunks, die außerhalb des Sichtbereichs liegen
+    // 1. Schritt: alle zu weit entfernten Chunks sammeln
+    // 2. Schritt: die gesammelten Chunks entfernen
+    void UnloadOldChunks(Vector3Int currentChunk)
     {
-        int radius = ViewRadius;
+        int radius = ViewRadius; // Sichtbereich
 
-        // erst sammeln, dann entfernen: ein Dictionary darf man nicht verändern, während man es durchläuft
+        //zu weit entfernte Chunks sammeln
+        //ein Dictionary darf man nicht verändern, während man es durchläuft
         chunksToUnload.Clear();
-        foreach (Vector3Int chunk in loadedChunks.Keys)
+        foreach (Vector3Int chunk in loadedChunks.Keys) //für jeden geladenen Chunk prüfen, ob er noch im Sichtbereich liegt.
         {
-            if (Mathf.Abs(chunk.x - centerChunk.x) > radius ||
-                Mathf.Abs(chunk.y - centerChunk.y) > radius ||
-                Mathf.Abs(chunk.z - centerChunk.z) > radius)
+            if (Mathf.Abs(chunk.x - currentChunk.x) > radius ||
+                Mathf.Abs(chunk.y - currentChunk.y) > radius ||
+                Mathf.Abs(chunk.z - currentChunk.z) > radius) //chunk.x - currentChunk.x = abstand zum Spieler in Chunks.
             {
-                chunksToUnload.Add(chunk);
+                chunksToUnload.Add(chunk); // außerhalb des Sichtbereichs: zum Entladen vormerken
             }
         }
 
+        //die gesammelten Chunks entfernen
         foreach (Vector3Int chunk in chunksToUnload)
         {
-            SphereLogic sphere = loadedChunks[chunk];
-            if (sphere != null) // null = keine Sphere oder schon eingesammelt
+            SphereLogic sphere = loadedChunks[chunk]; // hole die Sphere des Chunks, um sie zu zerstören
+            if (sphere != null) // wenn die Sphere noch nicht eingesammelt wurde
             {
                 Destroy(sphere.gameObject);
             }
@@ -122,14 +105,36 @@ public class JitteredGrid : MonoBehaviour
         }
     }
 
-    // In welchem Chunk ist der Spieler?
-    Vector3Int GetCenterChunk()
+    // Lädt alle Chunks im Sichtbereich um den Spieler, die noch nicht geladen sind
+    void LoadNewChunks(Vector3Int currentChunk)
     {
-        Vector3 center = target != null ? target.position : transform.position;
+        int radius = ViewRadius; // Sichtbereich
+        
+        for (int x = -radius; x <= radius; x++) //von -radius bis +radius, also alle Chunks in X Richtung
+        {
+            for (int y = -radius; y <= radius; y++)
+            {
+                for (int z = -radius; z <= radius; z++)
+                {
+                    Vector3Int chunk = currentChunk + new Vector3Int(x, y, z); // Chunk-Koordinaten des zu ladenden Chunks
+                    if (!loadedChunks.ContainsKey(chunk)) //wenn der Chunk noch nicht geladen ist
+                    {
+                        SphereLogic sphere = SpawnSphere(chunk); //erzeuge die Sphere. null = Sphere wurde schon eingesammelt oder liegt zu hoch oder zu tief
+                        loadedChunks.Add(chunk, sphere); 
+                    }
+                }
+            }
+        }
+    }
+
+    // In welchem Chunk ist der Spieler?
+    Vector3Int GetCurrentChunk()
+    {
+        Vector3 center = target.position;
         return new Vector3Int(
-            Mathf.FloorToInt(center.x / chunkSize), // FloorToInt statt (int), damit negative Koordinaten stimmen
+            Mathf.FloorToInt(center.x / chunkSize), // FloorToInt: abrunden, damit negative Koordinaten auch korrekt sind
             Mathf.FloorToInt(center.y / chunkSize),
-            Mathf.FloorToInt(center.z / chunkSize));
+            Mathf.FloorToInt(center.z / chunkSize)); //bsp: Spieler bei 350, 0, 0 => 350/200 = 1,75 => FloorToInt = 1 => Spieler ist in Chunk (1,0,0)
     }
 
 
@@ -299,7 +304,7 @@ public class JitteredGrid : MonoBehaviour
             return;
         }
 
-        Vector3Int centerChunk = GetCenterChunk();
+        Vector3Int centerChunk = GetCurrentChunk();
         int radius = ViewRadius;
         for (int x = -radius; x <= radius; x++)
         {
